@@ -2,6 +2,7 @@
  * npm run verifier : contrôle les données, puis ouvre l'atlas en mémoire et relit
  * tout ce qu'il affiche. Sort en erreur au premier lot de problèmes, avec leur liste.
  * « npm run verifier -- 3 9 » ne relit que ces cartes-là, pour aller vite en cours de route.
+ * Le 0 désigne le reste : sommaire, fiches pays et sources.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
@@ -133,11 +134,12 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
   const w = window as any;
   w.HTMLCanvasElement.prototype.getContext = () => ({ measureText: (s: string) => ({ width: s.length * 7 }) });
   w.Element.prototype.scrollIntoView = () => {};
+  w.scrollTo = () => {};
   w.matchMedia = () => ({ matches: true, addEventListener() {} });
   w.ResizeObserver = class {
     observe() {}
   };
-  const noms = ['window', 'document', 'location', 'history', 'matchMedia', 'ResizeObserver', 'Node', 'Element', 'SVGElement', 'HTMLElement', 'getComputedStyle', 'scrollY', 'innerWidth', 'innerHeight'];
+  const noms = ['window', 'document', 'location', 'history', 'matchMedia', 'ResizeObserver', 'Node', 'Element', 'SVGElement', 'HTMLElement', 'getComputedStyle', 'scrollY', 'scrollTo', 'requestAnimationFrame', 'innerWidth', 'innerHeight'];
   for (const nom of noms) Object.defineProperty(globalThis, nom, { value: w[nom], configurable: true, writable: true });
   (globalThis as any).addEventListener = w.addEventListener.bind(w);
   const document = w.document as Document;
@@ -160,8 +162,10 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
   /** Ce que le fichier dit, mis en forme ici sans passer par le code de l'atlas. */
   const majuscule = (v: string): string => v[0].toUpperCase() + v.slice(1);
   const dateEcrite = (v: string): string => {
+    if (!/^\d{4}-\d{2}/.test(v)) return v;
     const [an, mois, jour] = v.split('-').map(Number);
-    return `${jour === 1 ? '1er' : jour}\u00a0${new Date(an, mois - 1, jour).toLocaleDateString('fr-FR', { month: 'long' })} ${an}`;
+    const moisAnnee = `${new Date(an, mois - 1, 1).toLocaleDateString('fr-FR', { month: 'long' })} ${an}`;
+    return jour ? `${jour === 1 ? '1er' : jour}\u00a0${moisAnnee}` : moisAnnee;
   };
   const motif = (id: string): string => atlas.cartes[6].legende.find((c: any) => c.id === id)?.libelle ?? id;
   const ETATS_DES_STUDIOS: Record<string, string> = {
@@ -184,6 +188,7 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
   const permis = new Set(textes.map(([, t]) => t));
   // Une valeur de fichier prend une majuscule quand elle ouvre une ligne : « équipes », « retrait volontaire ».
   for (const [ou, t] of textes) if (ou.startsWith('carte-')) permis.add(majuscule(t));
+  for (const l of lignes('sources.csv')) permis.add(dateEcrite(l.date));
   for (const l of lignes('carte-09-mobilisations.csv')) permis.add(dateEcrite(l.date)).add(`${dateEcrite(l.date)}, ${l.ville}`);
   for (const l of lignes('carte-03-studios.csv')) permis.add(`${ETATS_DES_STUDIOS[l.relation]}, ${l.ville}`);
   for (const l of lignes('carte-07-cas.csv')) permis.add(`${l.pays} · ${motif(l.motif)} · ${majuscule(l.statut)}`).add(`${l.annee.slice(0, 3)}0`);
@@ -229,7 +234,11 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
     const affiches = new Set<string>();
     const marcheur = document.createTreeWalker(document.body, 4);
     for (let n = marcheur.nextNode(); n; n = marcheur.nextNode())
-      if (!n.parentElement!.closest('style, script, [role="status"]') && n.nodeValue!.trim()) affiches.add(n.nodeValue!);
+      if (!n.parentElement!.closest('style, script, [role="status"]') && n.nodeValue!.trim()) {
+        // « existe-t-elle » est tenu d'un seul bloc dans son titre : c'est le titre entier qui se compare.
+        const hote = n.parentElement!.classList.contains('insecable') ? n.parentElement!.parentElement! : n.parentElement!;
+        affiches.add(hote.querySelector('.insecable') ? hote.textContent! : n.nodeValue!);
+      }
     for (const e of document.querySelectorAll('[aria-label], [title], [placeholder]'))
       for (const a of ['aria-label', 'title', 'placeholder']) if (e.getAttribute(a)) affiches.add(e.getAttribute(a)!);
     releves += affiches.size;
@@ -304,6 +313,8 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
   const adresseDe = (id: string): string => lignes('sources.csv').find((s) => s.id === id)!.url;
   const compter = (selecteur: string): number => document.querySelectorAll(selecteur).length;
 
+  if (!seulement.length || seulement.includes(0)) await relireLesPages();
+
   for (const carte of atlas.cartes) {
     if (seulement.length && !seulement.includes(carte.id)) continue;
     const tronc = [atlas.titre, atlas.avertissement_frontieres, carte.titre, carte.sous_titre, carte.partie];
@@ -332,6 +343,11 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
       const dessines = [...document.querySelectorAll<SVGGElement>('.zone-carte .point, .zone-carte .flux')];
       exiger(dessines.length === elements.length, `Carte ${carte.id} : ${elements.length} éléments attendus sur la carte, ${dessines.length} dessinés`);
       const points = p.mesures[0].points!;
+      if (points.length !== elements.length) {
+        // La suite compare ligne à ligne : avec une ligne de moins, elle ne dirait que des bêtises.
+        erreurs.push(`Carte ${carte.id} : ${elements.length} lignes dans le fichier, ${points.length} dans l'atlas`);
+        continue;
+      }
       elements.forEach((e, i) => {
         const r = points[i];
         const ou = `Carte ${carte.id}, « ${e.nom} »`;
@@ -443,4 +459,113 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
   }
   await serveur.close();
   return { ecrans, releves };
+
+  /** Les mini-cartes se dessinent une par une après la page : on attend la dernière. */
+  async function attendreVignettes(): Promise<SVGSVGElement[]> {
+    const svgs = [...document.querySelectorAll<SVGSVGElement>('.mini-carte')];
+    for (let essai = 0; essai < 400 && svgs.some((v) => !v.querySelector('.pays')); essai++) await new Promise((fin) => setTimeout(fin, 25));
+    return svgs;
+  }
+
+  /** Une mini-carte montre les données : chaque pays a la couleur de sa classe, et chaque ligne du fichier de points est là. */
+  function controlerVignette(svg: SVGSVGElement, carte: any, ou: string): void {
+    const ids = carte.legende.map((c: any) => c.id);
+    const colonne = COLONNE_DE_CLASSE[carte.id] ?? carte.champ_couleur;
+    const coloree = tables.get(carte.fichier_pays)!.colonnes.includes(colonne);
+    const rvb = (hexa: string): string => `rgb(${[1, 3, 5].map((i) => parseInt(hexa.slice(i, i + 2), 16)).join(', ')})`;
+    for (const l of lignes(carte.fichier_pays)) {
+      const couleur = coloree ? carte.legende.find((c: any) => c.id === classesPour(l[colonne], ids)[0]).couleur : '#FFFFFF';
+      const dessinee = svg.querySelector<SVGElement>(`.pays[data-iso="${l.iso}"] .aplat`)?.style.getPropertyValue('fill') ?? 'absente';
+      exiger([couleur.toLowerCase(), rvb(couleur)].includes(dessinee.toLowerCase()), `${ou} : ${l.pays} est en ${dessinee}, la légende dit ${couleur}`);
+    }
+    const attendus = ELEMENTS[carte.id]?.().length ?? regions.filter((r) => Number(r.carte) === carte.id && carte.id !== 1).length;
+    exiger(svg.querySelectorAll('.point, .flux').length === attendus, `${ou} : ${attendus} points attendus, ${svg.querySelectorAll('.point, .flux').length} dessinés`);
+    exiger(!svg.querySelector('text'), `${ou} : une vignette ne porte aucun nom`);
+  }
+
+  /** Le sommaire, les 42 fiches et les sources. */
+  async function relireLesPages(): Promise<void> {
+    const pied = [atlas.titre, atlas.avertissement_frontieres];
+    const liens = (racine: ParentNode, selecteur: string): string[] => [...racine.querySelectorAll(selecteur)].map((a) => a.getAttribute('href')!);
+
+    await visiter('#/', [
+      ...pied,
+      atlas.sous_titre,
+      atlas.introduction,
+      ...atlas.parties.map((p: any) => p.nom),
+      ...atlas.cartes.flatMap((c: any) => [c.titre, c.sous_titre]),
+      ...atlas.zones.map((z: any) => z.nom),
+      ...pays.map((p) => p.nom),
+    ]);
+    const vignettes = await attendreVignettes();
+    exiger(vignettes.length === 10, `Sommaire : 10 vignettes attendues, ${vignettes.length} trouvées`);
+    atlas.cartes.forEach((c: any, i: number) => vignettes[i] && controlerVignette(vignettes[i], c, `Sommaire, vignette ${c.id}`));
+    exiger(liens(document, '.feuille a').join() === atlas.cartes.map((c: any) => `#/carte/${c.id}`).join(), 'Sommaire : liens des vignettes');
+    exiger(liens(document, '.index-pays a').sort().join() === codes.map((iso) => `#/pays/${iso}`).sort().join(), 'Sommaire : un lien par pays attendu');
+
+    /** Ce que la fiche met en grand, pour les cartes qui ont un chiffre ou une catégorie par pays. */
+    const PRINCIPAL: Record<number, string> = { 2: 'chiffre_affaires_meur', 8: 'pourcentage_seuil', 10: 'part_pct' };
+    for (const fiche of pays) {
+      const ou = `#/pays/${fiche.iso}`;
+      await visiter(ou, [
+        ...pied,
+        libelles.fiche_pays.titre.replace('{pays}', fiche.nom),
+        fiche.zone_nom,
+        libelles.fiche_pays.population.replace('{nombre}', attendu(fiche.population_2025, '')),
+        fiche.membre_ue === 'oui' ? libelles.fiche_pays.membre_ue : libelles.fiche_pays.hors_ue,
+      ]);
+      const chapitres = [...document.querySelectorAll('.chapitre')];
+      exiger(chapitres.length === 10, `${ou} : 10 cartes attendues, ${chapitres.length} trouvées`);
+      atlas.cartes.forEach((carte: any, i: number) => {
+        const chapitre = chapitres[i];
+        if (!chapitre) return;
+        const la = `${ou}, carte ${carte.id}`;
+        const l = lignes(carte.fichier_pays).find((l) => l.iso === fiche.iso)!;
+        const lu = (selecteur: string): string => chapitre.querySelector(selecteur)?.textContent ?? '';
+        exiger(lu('h3 a') === carte.titre, `${la} : titre « ${lu('h3 a')} »`);
+        exiger(lu('.explication') === l.explication, `${la} : l'explication n'est pas celle du fichier`);
+        exiger(lu('.fiabilite') === libelles.fiabilite[l.fiabilite], `${la} : fiabilité « ${lu('.fiabilite')} »`);
+        exiger(liens(chapitre, '.bouton').join() === `#/carte/${carte.id}/pays/${fiche.iso}`, `${la} : lien vers la carte`);
+        const grand = PRINCIPAL[carte.id] ? majuscule(attendu(l[PRINCIPAL[carte.id]], PRINCIPAL[carte.id])) : carte.legende.find((c: any) => c.id === l[carte.champ_couleur])?.libelle;
+        exiger(!grand || lu('.valeur-cle strong') === grand, `${la} : « ${lu('.valeur-cle strong')} » en grand, le fichier dit « ${grand} »`);
+        const adresses = l.sources === SANS_SOURCE ? [] : l.sources.split('|').map(adresseDe);
+        exiger(liens(chapitre, '.sources a').join() === adresses.join(), `${la} : sources différentes du fichier`);
+        exiger(adresses.length || chapitre.textContent!.includes(SANS_SOURCE), `${la} : l'absence de source n'est pas dite`);
+        const mention: string | undefined = libelles.avertissements[`carte_${String(carte.id).padStart(2, '0')}`];
+        exiger(!mention || lu('.avertissement') === mention, `${la} : avertissement absent`);
+      });
+      // Dessiner 420 mini-cartes prendrait des minutes : un grand pays, un minuscule et le plus à l'est suffisent.
+      if (['FR', 'MT', 'RU'].includes(fiche.iso)) {
+        const cartes = await attendreVignettes();
+        atlas.cartes.forEach((c: any, i: number) => cartes[i] && controlerVignette(cartes[i], c, `${ou}, vignette ${c.id}`));
+      }
+    }
+
+    /** Les sources d'une carte, relues dans tous les fichiers qui la concernent. */
+    const citees = (carte: any): Set<string> => {
+      const prefixe = `carte-${String(carte.id).padStart(2, '0')}-`;
+      const siennes = [...tables].filter(([f]) => f.startsWith(prefixe)).flatMap(([, { lignes }]) => lignes);
+      const locales = regions.filter((r) => Number(r.carte) === carte.id);
+      return new Set([...carte.sources, ...[...siennes, ...locales].flatMap((l) => (l.sources ?? l.source).split('|'))]);
+    };
+    const toutes = lignes('sources.csv');
+    const estFond = (source: Ligne): boolean => source.nature.startsWith('fond de carte');
+    for (const carte of [null, ...atlas.cartes]) {
+      const ids = carte && citees(carte);
+      const retenues = toutes.filter((l) => !ids || ids.has(l.id) || estFond(l));
+      const ou = `#/sources${carte ? `?carte=${carte.id}` : ''}`;
+      await visiter(ou, [...pied, libelles.panneau.sources, libelles.sources.nombre.replace('{nombre}', retenues.length)]);
+      const rangees = [...document.querySelectorAll('.toutes-les-sources > li')];
+      exiger(rangees.length === retenues.length, `${ou} : ${retenues.length} sources attendues, ${rangees.length} affichées`);
+      retenues.forEach((l, i) => {
+        const dits = [...(rangees[i]?.querySelectorAll('a > span:first-child, .source-details > span, .source-fiabilite') ?? [])].map((n) => n.textContent);
+        const voulus = [l.titre, l.editeur, dateEcrite(l.date), l.nature, courte(l.fiabilite)];
+        exiger(dits.join('|') === voulus.join('|'), `${ou} : « ${dits.join(' | ')} » au lieu de « ${voulus.join(' | ')} »`);
+        exiger(rangees[i]?.querySelector('a')?.getAttribute('href') === l.url, `${ou}, ${l.id} : adresse différente du fichier`);
+        const numeros = atlas.cartes.filter((c: any) => citees(c).has(l.id)).map((c: any) => `#/carte/${c.id}`);
+        exiger(numeros.length || estFond(l), `sources.csv : ${l.id} ne sert à aucune carte`);
+        exiger(rangees[i] && liens(rangees[i], '.source-cartes a').join() === numeros.join(), `${ou}, ${l.id} : cartes affichées différentes des fichiers`);
+      });
+    }
+  }
 }

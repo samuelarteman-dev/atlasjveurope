@@ -57,10 +57,12 @@ export function accorder(chemin: string, n: number): string {
 export const majuscule = (v: string): string => v.charAt(0).toUpperCase() + v.slice(1);
 
 const mois = new Intl.DateTimeFormat('fr-FR', { month: 'long', timeZone: 'UTC' });
-/** 2023-10-01 devient 1er octobre 2023. */
-export function dateLongue(iso: string): string {
-  const jour = Number(iso.slice(8));
-  return `${jour === 1 ? '1er' : jour}\u00a0${mois.format(new Date(iso))} ${iso.slice(0, 4)}`;
+/** 2023-10-01 devient 1er octobre 2023, et 2026-12 devient décembre 2026. Une année seule ou une mention reste telle quelle. */
+export function dateLongue(date: string): string {
+  const [, annee, , jour] = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(date) ?? [];
+  if (!annee) return date;
+  const moisAnnee = `${mois.format(new Date(date))} ${annee}`;
+  return jour ? `${jour === '01' ? '1er' : Number(jour)}\u00a0${moisAnnee}` : moisAnnee;
 }
 
 /** L'intitulé d'une colonne. Deux fichiers peuvent donner deux sens au même nom. */

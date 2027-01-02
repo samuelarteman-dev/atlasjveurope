@@ -97,6 +97,8 @@ export class VueCarte {
 
   /** Redessine si la taille du cadre a changé. */
   ajuster(): boolean {
+    // Rangée pendant qu'on lit une autre page, la carte n'a plus de taille : elle garde la sienne.
+    if (!this.cadre.isConnected) return false;
     const largeur = Math.round(this.cadre.clientWidth) || 900;
     const hauteur = Math.round(this.cadre.clientHeight) || 620;
     if (largeur === this.taille[0] && hauteur === this.taille[1]) return false;
@@ -215,7 +217,7 @@ export class VueCarte {
     this.infobulle.style.transform = `translate(${Math.max(8, gauche)}px, ${haut}px)`;
   }
 
-  private cacherInfobulle(): void {
+  cacherInfobulle(): void {
     this.infobulle.hidden = true;
   }
 

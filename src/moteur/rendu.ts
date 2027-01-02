@@ -65,6 +65,8 @@ export interface Options {
   petitEcran: boolean;
   /** Multiplie traits et trames, pour l'export. */
   echelle: number;
+  /** Une carte sans aucun nom : la vignette, dont le texte est à côté. */
+  muette?: boolean;
 }
 
 export interface Transformation {
@@ -189,6 +191,68 @@ function largeurTexte(texte: string, corps: number, gras: boolean): number {
   return toile.measureText(texte).width;
 }
 
+/** L'Europe projetée dans un cadre : la même pour toutes les cartes de cette taille. */
+interface Fond {
+  chemin(trait: Parameters<ReturnType<typeof geoPath>>[0]): string | null;
+  projeter(lon: number, lat: number): [number, number];
+  graticule: string;
+  limites: string;
+  contexte: Map<string, string>;
+  formes: Map<string, Formes>;
+  /** Du plus grand pays au plus petit. */
+  ordre: string[];
+}
+const fonds = new Map<string, Fond>();
+
+/** Projeter douze mille points prend du temps : les derniers cadres servis restent en mémoire. */
+function fondPour({ largeur, hauteur, echelle }: Options): Fond {
+  const cle = `${largeur}|${hauteur}|${echelle}`;
+  const connu = fonds.get(cle);
+  if (connu) return connu;
+  const marge = 10 * echelle;
+  const projection: GeoProjection = geoAzimuthalEqualArea()
+    .rotate([-13, -52])
+    .fitExtent(
+      [
+        [marge, marge],
+        [largeur - marge, hauteur - marge],
+      ],
+      CADRE,
+    );
+  const chemin = geoPath(projection).digits(1);
+  const contexte = new Map<string, string>();
+  const formes = new Map<string, Formes>();
+  for (const t of territoires) {
+    const { iso, role } = t.properties;
+    const trace = chemin(t) ?? '';
+    if (role === 'contexte') {
+      contexte.set(iso, trace);
+      continue;
+    }
+    const g = t.geometry;
+    const polygones = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((poly) =>
+      enBandes(poly.map((a) => a.map((p) => projection(p as [number, number]) as Position))),
+    );
+    const p = pays.get(iso)!;
+    formes.set(iso, { trace, aire: chemin.area(t), polygones, ancre: projection([Number(p.lon_etiquette), Number(p.lat_etiquette)])! });
+  }
+  const fond: Fond = {
+    chemin,
+    projeter: (lon, lat) => projection([lon, lat])!,
+    graticule: chemin(geoGraticule10()) ?? '',
+    limites: chemin(traits) ?? '',
+    contexte,
+    formes,
+    ordre: [...formes].sort((a, b) => b[1].aire - a[1].aire).map(([iso]) => iso),
+  };
+  if (fonds.size >= 4) fonds.delete(fonds.keys().next().value!);
+  fonds.set(cle, fond);
+  return fond;
+}
+
+/** La courbure des flèches, calculée une fois pour chaque taille de carte. */
+const courbures = new Map<string, number[]>();
+
 let compteur = 0;
 
 export class Rendu {
@@ -211,7 +275,7 @@ export class Rendu {
   private readonly calqueEtiquettes = s('g', { class: 'etiquettes', 'pointer-events': 'none' });
 
   readonly groupes = new Map<string, SVGGElement>();
-  private readonly formes = new Map<string, Formes>();
+  private formes: ReadonlyMap<string, Formes> = new Map();
   private readonly survolables = new Map<string, { casse: SVGPathElement; trait: SVGPathElement }>();
   private ordre: string[] = [];
   /** Les cercles proportionnels affichés, au repère de l'écran. */
@@ -220,9 +284,7 @@ export class Rendu {
   private readonly blocs = new Map<string, { cx: number; cy: number; l: number; h: number }>();
   /** L'écartement des points ne dépend que du zoom : se déplacer ne le recalcule pas. */
   private ecarts: { cle: string; places: [number, number][] } = { cle: '', places: [] };
-  /** La courbure des flèches, calculée une fois pour une taille de carte. */
-  private courbures: { cle: string; valeurs: number[] } = { cle: '', valeurs: [] };
-  private chemin: (trait: Parameters<ReturnType<typeof geoPath>>[0]) => string | null = () => null;
+  private chemin: Fond['chemin'] = () => null;
   private options!: Options;
   private habillage: Habillage | null = null;
   private projeter: (lon: number, lat: number) => [number, number] = () => [0, 0];
@@ -265,44 +327,35 @@ export class Rendu {
   dimensionner(options: Options): void {
     this.options = options;
     const { largeur, hauteur, echelle } = options;
+    const fond = fondPour(options);
     this.svg.setAttribute('viewBox', `0 0 ${largeur} ${hauteur}`);
-    const marge = 10 * echelle;
-    const projection: GeoProjection = geoAzimuthalEqualArea()
-      .rotate([-13, -52])
-      .fitExtent(
-        [
-          [marge, marge],
-          [largeur - marge, hauteur - marge],
-        ],
-        CADRE,
-      );
-    const chemin = geoPath(projection).digits(1);
-    this.chemin = chemin;
-    this.projeter = (lon, lat) => projection([lon, lat])!;
-    this.graticule.setAttribute('d', chemin(geoGraticule10()) ?? '');
+    this.chemin = fond.chemin;
+    this.projeter = fond.projeter;
+    this.formes = fond.formes;
+    this.ordre = fond.ordre;
+    this.graticule.setAttribute('d', fond.graticule);
     this.graticule.setAttribute('stroke-width', String(echelle));
-    this.limites.setAttribute('d', chemin(traits) ?? '');
+    this.limites.setAttribute('d', fond.limites);
     this.limites.setAttribute('stroke-width', String(0.8 * echelle));
-
-    for (const t of territoires) {
-      const { iso, role } = t.properties;
-      const trace = chemin(t) ?? '';
-      if (role === 'contexte') {
-        this.contexte.querySelector(`[data-iso="${iso}"]`)?.setAttribute('d', trace);
-        continue;
-      }
-      const g = t.geometry;
-      const polygones = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((poly) =>
-        enBandes(poly.map((a) => a.map((p) => projection(p as [number, number]) as Position))),
-      );
-      const p = pays.get(iso)!;
-      const ancre = projection([Number(p.lon_etiquette), Number(p.lat_etiquette)])!;
-      this.formes.set(iso, { trace, aire: chemin.area(t), polygones, ancre });
+    for (const c of this.contexte.children) c.setAttribute('d', fond.contexte.get((c as SVGPathElement).dataset.iso!)!);
+    for (const [iso, { trace }] of fond.formes)
       for (const c of this.groupes.get(iso)!.querySelectorAll('path')) c.setAttribute('d', trace);
-    }
-    this.ordre = [...this.formes].sort((a, b) => b[1].aire - a[1].aire).map(([iso]) => iso);
     mettreAEchelle(this.motifsFixes, echelle);
     this.appliquerTransformation(this.transformation);
+  }
+
+  /** Le cadrage qui montre un pays avec ses voisins. Ce qui sort du cadre, comme l'est de la Russie, ne compte pas. */
+  cadrerSur(iso: string): Transformation {
+    const { largeur, hauteur } = this.options;
+    const boites = this.formes
+      .get(iso)!
+      .polygones.map(({ boite: [x0, y0, x1, y1] }): Boite => [Math.max(0, x0), Math.max(0, y0), Math.min(largeur, x1), Math.min(hauteur, y1)])
+      .filter(([x0, y0, x1, y1]) => x1 > x0 && y1 > y0);
+    const [x0, y0] = [0, 1].map((i) => Math.min(...boites.map((b) => b[i])));
+    const [x1, y1] = [2, 3].map((i) => Math.max(...boites.map((b) => b[i])));
+    const k = Math.min(5, Math.max(1, 0.55 * Math.min(largeur / (x1 - x0), hauteur / (y1 - y0))));
+    const borner = (centre: number, taille: number): number => Math.min(0, Math.max(taille - taille * k, taille / 2 - centre * k));
+    return { k, x: borner((x0 + x1) / 2, largeur), y: borner((y0 + y1) / 2, hauteur) };
   }
 
   habiller(habillage: Habillage): void {
@@ -366,6 +419,7 @@ export class Rendu {
     this.poserPastilles(posees);
     const villes = this.poserFlux(posees);
     const points = this.habillage.grille ? this.rangerPoints(posees) : this.poserPoints(posees);
+    if (this.options.muette) return;
     const pays: SVGElement[] = [];
     const reperes: SVGElement[] = [];
     // Quand la carte parle de villes, leurs noms passent avant ceux des pays.
@@ -397,7 +451,8 @@ export class Rendu {
         s(
           'g',
           { class: 'cercle', 'data-iso': iso, 'aria-hidden': 'true', opacity: h.attenue(iso) ? 0.16 : 1 },
-          !minuscule && s('circle', { cx, cy, r: r + 1.6 * e, fill: BLANC }),
+          // Le filet blanc déborde toujours du contour : sans lui, le cercle d'un pays foncé et sélectionné se perdrait.
+          !minuscule && s('circle', { class: 'filet', cx, cy, r: r + (h.selection === iso ? 3.4 : 1.6) * e, fill: BLANC }),
           s('circle', {
             class: minuscule ? null : 'bord',
             cx,
@@ -552,18 +607,18 @@ export class Rendu {
       const part = Math.min(1, ...limites.filter((f) => f > 0));
       return [x0 + (x1 - x0) * part, y0 + (y1 - y0) * part];
     };
-    const cle = `${largeur}x${hauteur}:${flux.length}`;
-    if (flux.length && this.courbures.cle !== cle) {
+    const cle = `${largeur}|${hauteur}|${e}`;
+    if (flux.length && !courbures.has(cle)) {
       const arcs = flux.map(({ trajet }) => {
         const [depart, arrivee] = [trajet!.depart, trajet!.arrivee].map((l) => this.projeter(l.lon, l.lat));
         return { depart, arrivee: trajet!.horsCadre ? auBord(depart, arrivee) : arrivee, sort: trajet!.horsCadre };
       });
       // Calculé à l'échelle de l'écran : l'image exportée a donc les mêmes courbes.
       const reduire = ([a, b]: [number, number]): [number, number] => [a / e, b / e];
-      this.courbures = {
+      courbures.set(
         cle,
-        valeurs: courber(arcs.map((a) => ({ ...a, depart: reduire(a.depart), arrivee: reduire(a.arrivee) })), largeur / e, hauteur / e),
-      };
+        courber(arcs.map((a) => ({ ...a, depart: reduire(a.depart), arrivee: reduire(a.arrivee) })), largeur / e, hauteur / e),
+      );
     }
     flux.forEach((point, i) => {
       const { depart, arrivee, horsCadre, pointille, imprecis } = point.trajet!;
@@ -571,7 +626,7 @@ export class Rendu {
       const [x1, y1] = horsCadre ? auBord([x0, y0], ecran(arrivee)) : ecran(arrivee);
       const attenue = !!h.pointAttenue?.(point);
       const d = Math.hypot(x1 - x0, y1 - y0) || 1;
-      const [mx, my] = controle([x0, y0], [x1, y1], this.courbures.valeurs[i]);
+      const [mx, my] = controle([x0, y0], [x1, y1], courbures.get(cle)![i]);
       const angle = Math.atan2(y1 - my, x1 - mx);
       const recul = horsCadre ? 0 : 5 * e;
       const [tx, ty] = [x1 - Math.cos(angle) * recul, y1 - Math.sin(angle) * recul];
@@ -726,7 +781,8 @@ export class Rendu {
     const { k } = this.transformation;
     const elements: SVGGElement[] = [];
     // Sur une carte blanche, un bord d'encre se lirait comme un point vide : la pastille n'est qu'un bout de terre agrandi.
-    const pastilles = Object.entries(PASTILLES);
+    // Sur une vignette, où rien ne se clique, seul le pays choisi garde la sienne.
+    const pastilles = Object.entries(PASTILLES).filter(([iso]) => h.teinte || !this.options.muette || iso === h.selection);
     for (const [iso, decalages] of pastilles) {
       if (Math.sqrt(this.formes.get(iso)!.aire) * k >= TAILLE_PASTILLE * echelle) continue;
       // Un grand cercle proportionnel se clique aussi bien qu'une pastille.

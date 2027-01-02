@@ -26,6 +26,10 @@ export const s = <K extends keyof SVGElementTagNameMap>(
   ...enfants: Enfant[]
 ): SVGElementTagNameMap[K] => garnir(document.createElementNS(SVG, balise), attributs, enfants);
 
+/** Un titre dont « existe-t-elle » ne se coupe pas en fin de ligne. */
+export const insecable = (texte: string): (Node | string)[] =>
+  texte.split(/(\p{L}+-t-\p{L}+)/u).filter(Boolean).map((bout, i) => (i % 2 ? h('span', { class: 'insecable' }, bout) : bout));
+
 /** Pictogrammes au trait, 24 × 24, décoratifs : le libellé est toujours à côté ou en aria-label. */
 const TRACES = {
   plus: 'M12 5v14M5 12h14',

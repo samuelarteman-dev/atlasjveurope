@@ -1,7 +1,7 @@
 /**
  * Captures de contrôle dans captures/, depuis dist/index.html ouvert comme un fichier local.
  * Demande Playwright et Chromium sur la machine.
- * Usage : npm run captures, ou node scripts/captures.mjs 2 10 pour ces cartes seulement.
+ * Usage : npm run captures, ou node scripts/captures.mjs 2 10 pour ces cartes seulement. 0 : sommaire, fiches et sources.
  */
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -12,6 +12,7 @@ mkdirSync('captures', { recursive: true });
 
 const ecrans = { bureau: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
 const parCarte = {
+  0: { sommaire: '#/', 'pays-FI': '#/pays/FI', 'pays-GB': '#/pays/GB', 'pays-MT': '#/pays/MT', sources: '#/sources', 'sources-4': '#/sources?carte=4' },
   1: { europe: '', zone: '/zone/nord', pays: '/pays/BE', tableau: '?vue=tableau' },
   2: { europe: '', poles: '?bascule=2', zone: '/zone/sud', pays: '/pays/CY', 'pays-poles': '/pays/PL?bascule=2', tableau: '?vue=tableau' },
   3: { europe: '', tencent: '?choix=tencent', zone: '/zone/nord', pays: '/pays/SE?repere=dice', tableau: '?vue=tableau' },
@@ -45,8 +46,10 @@ async function capturer({ ecran, carte, vue, fin }) {
   const onglet = await contextes[ecran].newPage();
   onglet.on('console', (m) => m.type() === 'error' && console.error(nom, m.text()));
   onglet.on('pageerror', (e) => console.error(nom, e.message));
-  await onglet.goto(`${page}#/carte/${carte}${fin}`);
+  await onglet.goto(page + (fin.startsWith('#') ? fin : `#/carte/${carte}${fin}`));
   await onglet.waitForSelector('html[data-pret]', { timeout: 8000 });
+  // Les mini-cartes arrivent une par une, après la page.
+  await onglet.waitForFunction(() => [...document.querySelectorAll('.mini-carte')].every((v) => v.querySelector('.pays')), null, { timeout: 8000 });
   await onglet.waitForTimeout(350);
   await onglet.screenshot({ path: `captures/${nom}.png` });
   await onglet.screenshot({ path: `captures/${nom}-entier.png`, fullPage: true });

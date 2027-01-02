@@ -1,19 +1,22 @@
 import './atlas.css';
-import { h } from './dom.ts';
+import { h, icone, insecable } from './dom.ts';
 import { atlas, cartes, pays, zones, type Carte } from './donnees.ts';
 import { exporterCsv, exporterPng } from './export.ts';
+import { choixActif, habillage } from './habillage.ts';
 import { motifsCommuns } from './moteur/motifs.ts';
-import type { Habillage } from './moteur/rendu.ts';
-import type { Mesure, Planche, Repere } from './modele.ts';
+import type { Mesure, Planche } from './modele.ts';
 import { planche } from './planches.ts';
 import { chargerPolices } from './polices.ts';
-import { aller, ecrire, lire, remplacer, vers, type Route } from './routeur.ts';
+import { aller, ecrire, ficheDe, lire, remplacer, SOMMAIRE, sourcesDe, vers, versCarte, type Route } from './routeur.ts';
 import { premierePhrase, t, valeur } from './textes.ts';
+import { bibliographie } from './vues/bibliographie.ts';
 import { VueCarte } from './vues/carte.ts';
+import { fichePays } from './vues/fiche.ts';
 import { Frise } from './vues/frise.ts';
 import { cerclesTemoins, legende } from './vues/legende.ts';
 import { panneau } from './vues/panneau.ts';
 import { recherche } from './vues/recherche.ts';
+import { sommaire } from './vues/sommaire.ts';
 import { sondage } from './vues/sondage.ts';
 import { tableaux } from './vues/tableau.ts';
 
@@ -25,7 +28,19 @@ let filtre: string | null = null;
 
 // Ossature, posée une fois
 
-const onglets = h('nav', { class: 'onglets', 'aria-label': t('navigation.cartes') });
+const titreAtlas = h('a', { class: 'titre-atlas', href: ecrire(SOMMAIRE) });
+const lienSommaire = h('a', { href: ecrire(SOMMAIRE) }, t('navigation.sommaire'));
+const lienSources = h('a', { class: 'lien-sources', href: ecrire(sourcesDe()) }, t('panneau.sources'));
+/** Les dix intercalaires restent en place d'une page à l'autre : seule leur adresse change. */
+const intercalaires = atlas.cartes.map((c) =>
+  h(
+    'a',
+    { style: `--accent:${c.accent}`, title: c.titre },
+    h('span', { class: 'onglet-numero' }, String(c.id)),
+    h('span', { class: 'onglet-nom' }, t(`onglets.${c.id}`)),
+  ),
+);
+const onglets = h('nav', { class: 'onglets', 'aria-label': t('navigation.cartes') }, ...intercalaires);
 const bandeau = h('header', { class: 'bandeau' });
 const zoneLegende = h('div', { class: 'zone-legende' });
 const zoneCarte = h('div', { class: 'zone-carte', id: 'zone-carte' });
@@ -39,6 +54,9 @@ const contenu = h(
   h('div', { class: 'colonne-carte' }, zoneLegende, zoneCarte, zoneFrise, zoneOutils),
   zonePanneau,
 );
+const voisines = h('nav', { class: 'voisines', 'aria-label': t('navigation.voisines') });
+const pagePlanche = h('div', {}, bandeau, contenu, voisines);
+const contenuPrincipal = h('main', {});
 
 const vueCarte = new VueCarte({
   choisir: (iso, parClavier, repere) => {
@@ -71,10 +89,13 @@ const vueCarte = new VueCarte({
 let viser: 'panneau' | 'titre' | null = null;
 
 function monter(): void {
-  const titre = h('a', { class: 'titre-atlas', href: ecrire(lire('')) }, atlas.titre);
   const allerAuContenu = h(
     'button',
-    { type: 'button', class: 'aller-au-contenu', onclick: () => zonePanneau.querySelector('h2')?.focus() },
+    {
+      type: 'button',
+      class: 'aller-au-contenu',
+      onclick: () => (route.page === 'carte' ? zonePanneau.querySelector('h2') : contenuPrincipal.querySelector('h1'))?.focus(),
+    },
     t('accessibilite.aller_au_contenu'),
   );
   document.querySelector('#atlas')!.replaceWith(
@@ -83,19 +104,30 @@ function monter(): void {
     h(
       'div',
       { class: 'entete' },
-      titre,
-      recherche((iso) => {
-        viser = 'panneau';
-        aller(vers(route, { pays: iso }));
-      }),
+      titreAtlas,
+      h('div', { class: 'entete-outils' },
+        h('nav', { class: 'entete-pages', 'aria-label': t('navigation.pages') }, lienSommaire, lienSources),
+        // Sur une planche, la recherche garde la carte. Ailleurs, elle ouvre la fiche du pays.
+        recherche((iso) => {
+          viser = 'panneau';
+          aller(route.page === 'carte' ? vers(route, { pays: iso }) : ficheDe(iso));
+        }),
+      ),
     ),
     onglets,
-    h('main', {}, bandeau, contenu),
+    contenuPrincipal,
     h(
       'footer',
       { class: 'pied' },
       h('div', {}, h('h2', {}, t('pied.frontieres')), h('p', {}, atlas.avertissement_frontieres)),
-      h('ul', {}, h('li', {}, t('pied.credit_fond')), h('li', {}, t('pied.credit_syndicats')), h('li', {}, t('panneau.donnees_du'))),
+      h(
+        'ul',
+        {},
+        h('li', {}, t('pied.credit_fond')),
+        h('li', {}, t('pied.credit_syndicats')),
+        h('li', {}, t('panneau.donnees_du')),
+        h('li', {}, h('a', { href: ecrire(sourcesDe()) }, t('sources.toutes'))),
+      ),
     ),
     annonce,
   );
@@ -104,48 +136,8 @@ function monter(): void {
 // Dessin, à chaque changement d'adresse
 
 function courante(): { p: Planche; mesure: Mesure } | null {
-  const p = planche(route.carte);
+  const p = route.page === 'carte' ? planche(route.carte) : null;
   return p && { p, mesure: p.mesures[route.bascule] ?? p.mesures[0] };
-}
-
-/** Le filtre propre à la carte, s'il existe vraiment. Le curseur des années part de la première. */
-function choixActif(mesure: Mesure): string | null {
-  const { choix, frise } = mesure;
-  if (frise) {
-    const annee = Number(route.choix);
-    return String(annee >= frise.debut && annee <= frise.fin ? annee : frise.debut);
-  }
-  return choix?.options.some((o) => o.id === route.choix) ? route.choix : null;
-}
-
-function habillage(p: Planche, mesure: Mesure): Habillage {
-  const zone = route.zone && zones.get(route.zone);
-  const classe = (iso: string) => mesure.classe(p.lignes.get(iso)!);
-  const choisi = choixActif(mesure);
-  /** Un point suit sa propre classe, ou celle de son pays quand il n'en a pas. */
-  const horsFiltre = ({ marqueur, iso }: Repere): boolean =>
-    !!filtre && (marqueur.classe ?? (mesure.teinte ? classe(iso) : null))?.id !== filtre;
-  const horsZone = ({ isos }: Repere): boolean => !!zone && !isos.some((iso) => zone.pays.includes(iso));
-  return {
-    teinte: mesure.teinte,
-    classe,
-    etiquette: (iso) => mesure.etiquette(p.lignes.get(iso)!),
-    attenue: (iso) => (!!zone && !zone.pays.includes(iso)) || (mesure.teinte && !!filtre && classe(iso).id !== filtre),
-    selection: route.pays,
-    part: mesure.taille ? (iso) => mesure.taille!.part(p.lignes.get(iso)!) : undefined,
-    points: mesure.points,
-    pointAttenue: (point) =>
-      horsZone(point) ||
-      horsFiltre(point) ||
-      (!!choisi && point.choix !== choisi) ||
-      // Un pays choisi ne garde que ses flèches : trente courbes à la fois ne se suivent pas.
-      (!!point.trajet && !!route.pays && !point.isos.includes(route.pays)),
-    pointCache: mesure.frise ? (point) => Number(point.choix) > Number(choisi) : undefined,
-    pointPale: mesure.frise ? 0.35 : 0.16,
-    pointChoisi: route.repere,
-    grille: mesure.grille,
-    lisere: p.lisere?.isos,
-  };
 }
 
 /** Les cercles de la légende ont l'échelle exacte de ceux de la carte. */
@@ -158,25 +150,40 @@ function dessinerTailles(rayonMax: number): void {
 }
 
 function dessinerOnglets(): void {
-  onglets.replaceChildren(
-    ...atlas.cartes.map((c) =>
-      h(
-        'a',
-        {
-          // Le pays ou la zone choisis suivent le lecteur d'une carte à l'autre.
-          href: ecrire({ ...route, carte: c.id, bascule: 0, choix: null, repere: null }),
-          style: `--accent:${c.accent}`,
-          'aria-current': c.id === route.carte ? 'page' : null,
-          title: c.titre,
-        },
-        h('span', { class: 'onglet-numero' }, String(c.id)),
-        h('span', { class: 'onglet-nom' }, t(`onglets.${c.id}`)),
-      ),
-    ),
-  );
+  atlas.cartes.forEach((c, i) => {
+    const actif = route.page === 'carte' && c.id === route.carte;
+    intercalaires[i].href = ecrire(versCarte(route, c.id));
+    if (actif) intercalaires[i].setAttribute('aria-current', 'page');
+    else intercalaires[i].removeAttribute('aria-current');
+  });
+  for (const [lien, page] of [[lienSommaire, 'sommaire'], [lienSources, 'sources']] as const)
+    if (route.page === page) lien.setAttribute('aria-current', 'page');
+    else lien.removeAttribute('aria-current');
+  // Le sommaire porte déjà le titre en grand.
+  titreAtlas.textContent = route.page === 'sommaire' ? atlas.sous_titre : atlas.titre;
   const actif = onglets.querySelector<HTMLElement>('[aria-current]');
   if (actif && onglets.scrollWidth > onglets.clientWidth)
     onglets.scrollLeft = actif.offsetLeft - (onglets.clientWidth - actif.offsetWidth) / 2;
+}
+
+/** En bas de planche : tourner la page, avec le même pays. Avant la première carte et après la dernière, le sommaire. */
+function dessinerVoisines(carte: Carte): void {
+  const lien = (pas: -1 | 1): HTMLElement => {
+    const voisine = cartes.get(carte.id + pas);
+    return h(
+      'a',
+      { class: pas < 0 ? 'precedente' : 'suivante', href: ecrire(voisine ? versCarte(route, voisine.id) : SOMMAIRE), style: voisine ? `--accent:${voisine.accent}` : null },
+      icone('chevron', 26),
+      voisine && h('span', { class: 'voisine-numero', 'aria-hidden': 'true' }, String(voisine.id)),
+      h(
+        'span',
+        { class: 'voisine-titre' },
+        voisine && h('span', {}, t(pas < 0 ? 'navigation.carte_precedente' : 'navigation.carte_suivante')),
+        h('strong', {}, ...insecable(voisine?.titre ?? t('navigation.sommaire'))),
+      ),
+    );
+  };
+  voisines.replaceChildren(lien(-1), lien(1));
 }
 
 function dessinerBandeau(carte: Carte, p: Planche | null, mesure: Mesure | null): void {
@@ -186,7 +193,7 @@ function dessinerBandeau(carte: Carte, p: Planche | null, mesure: Mesure | null)
       'div',
       { class: 'bandeau-titres' },
       h('p', { class: 'bandeau-partie' }, carte.partie),
-      h('h1', {}, carte.titre),
+      h('h1', { tabindex: -1 }, ...insecable(carte.titre)),
       h('p', { class: 'bandeau-sous-titre' }, carte.sous_titre),
     ),
   );
@@ -233,6 +240,11 @@ function dessinerBandeau(carte: Carte, p: Planche | null, mesure: Mesure | null)
 /** Le bouton à refocaliser quand le clic a redessiné sa zone. */
 let rendreFocus: string | null = null;
 
+function refocaliser(): void {
+  if (rendreFocus) document.querySelector<HTMLElement>(rendreFocus)?.focus({ preventScroll: true });
+  rendreFocus = null;
+}
+
 async function copier(texte: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(texte);
@@ -258,7 +270,7 @@ function dessinerOutils(p: Planche, mesure: Mesure): void {
   zoneOutils.replaceChildren(
     h(
       'button',
-      { type: 'button', class: 'bouton', onclick: () => void exporterPng(p, mesure, habillage(p, mesure), precision(mesure)) },
+      { type: 'button', class: 'bouton', onclick: () => void exporterPng(p, mesure, habillage(p, mesure, route, filtre), precision(mesure)) },
       t('outils.telecharger_png'),
     ),
     ...mesure.tableaux.map(({ fichier }, i) =>
@@ -289,14 +301,14 @@ function dessinerFrise(mesure: Mesure | null): void {
     };
     zoneFrise.replaceChildren(frise.vue.element);
   }
-  frise.vue.montrer(Number(choixActif(mesure)));
+  frise.vue.montrer(Number(choixActif(mesure, route)));
 }
 
 const classeDuPays = (p: Planche, mesure: Mesure, iso: string): string => mesure.classe(p.lignes.get(iso)!).id;
 
 /** Ce que l'image exportée doit dire du filtre en cours : « Propriétaire : Tencent », « Année : 2024 ». */
 function precision(mesure: Mesure): string | null {
-  const choisi = choixActif(mesure);
+  const choisi = choixActif(mesure, route);
   if (!choisi) return null;
   const { choix } = mesure;
   return choix
@@ -307,17 +319,15 @@ function precision(mesure: Mesure): string | null {
 /** Combien d'éléments d'une classe la carte montre : des pays, ou les points que le menu laisse passer. */
 function compterClasse(p: Planche, mesure: Mesure, id: string): number {
   if (mesure.teinte) return [...p.lignes.values()].filter((l) => mesure.classe(l).id === id).length;
-  const choisi = choixActif(mesure);
+  const choisi = choixActif(mesure, route);
   return mesure.points!.filter((r) => r.marqueur.classe?.id === id && (!choisi || r.choix === choisi)).length;
 }
 
 function dessinerPlanche(avecPanneau = true): void {
   const carte = cartes.get(route.carte)!;
   const actuelle = courante();
-  document.documentElement.style.setProperty('--accent', carte.accent);
-  document.title = [route.pays && pays.get(route.pays)!.nom, carte.titre, atlas.titre].filter(Boolean).join(' · ');
-  dessinerOnglets();
   dessinerBandeau(carte, actuelle?.p ?? null, actuelle?.mesure ?? null);
+  dessinerVoisines(carte);
   contenu.classList.toggle('en-preparation', !actuelle);
   contenu.classList.toggle('sans-legende', !!actuelle?.mesure.sondage);
   contenu.classList.toggle('avec-menu', !!actuelle?.mesure.choix);
@@ -334,7 +344,7 @@ function dessinerPlanche(avecPanneau = true): void {
 
   const { p, mesure } = actuelle;
   zoneLegende.replaceChildren(
-    ...legende(p, mesure, filtre, choixActif(mesure), {
+    ...legende(p, mesure, filtre, choixActif(mesure, route), {
       compter: (classe) => compterClasse(p, mesure, classe.id),
       filtrer(id) {
         rendreFocus = `.legende [data-classe="${id ?? filtre}"]`;
@@ -352,12 +362,12 @@ function dessinerPlanche(avecPanneau = true): void {
       },
     }),
   );
-  const tenue = habillage(p, mesure);
+  const tenue = habillage(p, mesure, route, filtre);
   if (route.tableau)
     // Le tableau suit les filtres de la carte, pas le niveau de lecture : changer de zone n'y retire rien.
     zoneCarte.replaceChildren(
       tableaux(p, mesure, route, (iso, repere) => {
-        const choisi = mesure.frise ? null : choixActif(mesure);
+        const choisi = mesure.frise ? null : choixActif(mesure, route);
         if (repere) return (!choisi || repere.choix === choisi) && (!filtre || (repere.marqueur.classe?.id ?? classeDuPays(p, mesure, repere.iso)) === filtre);
         return !filtre || !mesure.teinte || classeDuPays(p, mesure, iso) === filtre;
       }),
@@ -373,9 +383,50 @@ function dessinerPlanche(avecPanneau = true): void {
   dessinerOutils(p, mesure);
   // Isoler une classe ne change rien au panneau : on n'y touche pas, il garde ses volets ouverts.
   if (avecPanneau)
-    zonePanneau.replaceChildren(...panneau(p, mesure, { ...route, choix: choixActif(mesure) }, () => bandeau.scrollIntoView({ block: 'start' })));
-  if (rendreFocus) document.querySelector<HTMLElement>(rendreFocus)?.focus({ preventScroll: true });
-  rendreFocus = null;
+    zonePanneau.replaceChildren(...panneau(p, mesure, { ...route, choix: choixActif(mesure, route) }, () => bandeau.scrollIntoView({ block: 'start' })));
+  refocaliser();
+}
+
+/** Le sommaire ne dépend de rien : ses dix cartes ne se dessinent qu'une fois. */
+let pageSommaire: HTMLElement | null = null;
+
+function dessinerPage(): HTMLElement {
+  if (route.page === 'sommaire') return (pageSommaire ??= sommaire());
+  if (route.page === 'pays') return fichePays(route.pays!);
+  if (route.page === 'sources')
+    return bibliographie(route, (r) => {
+      rendreFocus = '.bibliographie select';
+      remplacer(r);
+    });
+  dessinerPlanche();
+  return pagePlanche;
+}
+
+/** Le titre de la page, tel qu'il s'écrit dans l'onglet du navigateur. */
+function titreDePage(): string[] {
+  const nom = route.pays && pays.get(route.pays)!.nom;
+  const { page } = route;
+  if (page === 'sommaire') return [atlas.sous_titre];
+  if (page === 'sources') return [t('panneau.sources')];
+  return page === 'pays' ? [t('fiche_pays.titre', { pays: nom! })] : [...(nom ? [nom] : []), cartes.get(route.carte)!.titre];
+}
+
+function dessiner(): void {
+  // Hors des planches, aucun accent : l'encre tient la barre.
+  const accent = route.page === 'carte' ? cartes.get(route.carte)!.accent : null;
+  if (accent) document.documentElement.style.setProperty('--accent', accent);
+  else document.documentElement.style.removeProperty('--accent');
+  document.title = [...titreDePage(), atlas.titre].join(' · ');
+  dessinerOnglets();
+  if (route.page !== 'carte') {
+    frise?.vue.arreter();
+    vueCarte.cacherInfobulle();
+  }
+  // La planche entre dans la page avant son dessin : la carte a besoin de sa taille.
+  if (route.page === 'carte' && !pagePlanche.isConnected) contenuPrincipal.replaceChildren(pagePlanche);
+  const page = dessinerPage();
+  if (page !== contenuPrincipal.firstChild) contenuPrincipal.replaceChildren(page);
+  refocaliser();
 }
 
 /** Ramène le haut du panneau à l'écran s'il en est sorti. */
@@ -387,7 +438,12 @@ function montrerPanneau(): void {
   else if (!auLarge && (haut < limite || haut > innerHeight * 0.55)) zonePanneau.scrollIntoView({ block: 'start' });
 }
 
+/** La dernière adresse dessinée : le navigateur prévient deux fois, par popstate puis par hashchange. */
+let dessinee = '';
+
 function suivreAdresse(): void {
+  if (location.hash === dessinee) return;
+  dessinee = location.hash;
   const avant = route;
   const dansLePanneau = zonePanneau.contains(document.activeElement);
   route = lire(location.hash);
@@ -396,13 +452,23 @@ function suivreAdresse(): void {
   else if (route.choix && route.choix !== avant.choix && courante()?.mesure.choix?.exclusif) filtre = null;
   // Ouvrir une fiche ou changer de vue arrête la lecture des années.
   if (frise?.vue.enLecture && (route.pays !== avant.pays || route.zone !== avant.zone)) frise.vue.arreter();
-  dessinerPlanche();
+  dessiner();
 
+  // Une autre page : on la prend en haut. En marche arrière, le navigateur retrouve ensuite la hauteur quittée.
+  const autrePage = route.page !== avant.page || (route.page === 'pays' && route.pays !== avant.pays);
+  if (autrePage || (route.page === 'carte' && route.carte !== avant.carte)) {
+    if (autrePage) scrollTo(0, 0);
+    else if (scrollY > bandeau.offsetTop) bandeau.scrollIntoView({ block: 'start' });
+    annonce.textContent = titreDePage().join(' · ');
+    // Le lien suivi a disparu avec sa page : la lecture reprend au titre de la nouvelle.
+    if (!document.activeElement || document.activeElement === document.body)
+      contenuPrincipal.querySelector('h1')?.focus({ preventScroll: true });
+    viser = null;
+    return;
+  }
+  if (route.page !== 'carte') return;
   const change = route.pays !== avant.pays || route.zone !== avant.zone || route.repere !== avant.repere;
-  if (route.carte !== avant.carte) {
-    if (scrollY > bandeau.offsetTop) bandeau.scrollIntoView({ block: 'start' });
-    annonce.textContent = cartes.get(route.carte)!.titre;
-  } else if (change) {
+  if (change) {
     if (route.pays) {
       const actuelle = courante();
       annonce.textContent = t('accessibilite.pays_selectionne', { pays: pays.get(route.pays)!.nom });
@@ -416,9 +482,11 @@ function suivreAdresse(): void {
   viser = null;
 }
 
+// popstate passe avant que le navigateur remette la page à sa hauteur : elle est donc déjà dessinée. hashchange assure le reste.
+addEventListener('popstate', suivreAdresse);
 addEventListener('hashchange', suivreAdresse);
 addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
+  if (e.key !== 'Escape' || route.page !== 'carte') return;
   if (filtre) {
     filtre = null;
     dessinerPlanche(false);
@@ -428,6 +496,7 @@ addEventListener('keydown', (e) => {
 await chargerPolices();
 monter();
 if (location.hash !== ecrire(route)) history.replaceState(null, '', ecrire(route));
-dessinerPlanche();
+dessinee = location.hash;
+dessiner();
 document.documentElement.dataset.pret = '';
 

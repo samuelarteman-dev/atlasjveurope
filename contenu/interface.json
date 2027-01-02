@@ -5,7 +5,23 @@
     "carte_suivante": "Carte suivante",
     "retour_europe": "Revenir à l’Europe",
     "fil_europe": "Europe",
-    "cartes": "Les dix cartes"
+    "cartes": "Les dix cartes",
+    "pages": "Pages de l’atlas",
+    "voisines": "D’une carte à l’autre"
+  },
+  "sommaire": {
+    "pays": "Pays par pays"
+  },
+  "sources": {
+    "toutes": "Toutes les sources",
+    "filtre": "Filtrer par carte",
+    "toutes_les_cartes": "Toutes les cartes",
+    "carte": "{numero}. {titre}",
+    "nombre": "{nombre} sources",
+    "citee_par": {
+      "un": "Carte",
+      "plusieurs": "Cartes"
+    }
   },
   "recherche": {
     "etiquette": "Rechercher un pays",

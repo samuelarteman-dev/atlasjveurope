@@ -6,10 +6,20 @@ import { echantillon } from '../moteur/motifs.ts';
 import { ecrireCellule, type Mesure, type Planche, type Repere } from '../modele.ts';
 import { ordonner, sourcesDeLaPlanche } from '../planches.ts';
 import { dessinRepere } from './legende.ts';
-import { ecrire, vers, type Route } from '../routeur.ts';
-import { accorder, estNombre, t, valeur } from '../textes.ts';
+import { ecrire, ficheDe, sourcesDe, vers, type Route } from '../routeur.ts';
+import { accorder, dateLongue, estNombre, t, valeur } from '../textes.ts';
 
 const SANS_SOURCE = 'aucune source mobilisée';
+
+/** Le titre d'une source, avec son lien. */
+export const lienSource = (source: Ligne): HTMLElement =>
+  h(
+    'a',
+    { href: source.url, target: '_blank', rel: 'noopener noreferrer' },
+    h('span', {}, source.titre),
+    icone('externe', 15),
+    h('span', { class: 'hors-ecran' }, t('accessibilite.nouvel_onglet')),
+  );
 
 export function listeSources(ids: string[]): HTMLElement {
   return h(
@@ -21,14 +31,8 @@ export function listeSources(ids: string[]): HTMLElement {
       return h(
         'li',
         {},
-        h(
-          'a',
-          { href: source.url, target: '_blank', rel: 'noopener noreferrer' },
-          h('span', {}, source.titre),
-          icone('externe', 15),
-          h('span', { class: 'hors-ecran' }, t('accessibilite.nouvel_onglet')),
-        ),
-        h('span', { class: 'source-details' }, h('span', {}, source.editeur), h('span', {}, source.date)),
+        lienSource(source),
+        h('span', { class: 'source-details' }, h('span', {}, source.editeur), h('span', {}, dateLongue(source.date))),
       );
     }),
   );
@@ -69,12 +73,12 @@ function coulisses(p: Planche): HTMLElement {
     { class: 'coulisses' },
     bloc(t('panneau.methode'), h('p', {}, carte.methode)),
     bloc(t('panneau.limites'), h('p', {}, carte.limites)),
-    bloc(t('panneau.sources'), listeSources(sourcesDeLaPlanche(p))),
+    bloc(t('panneau.sources'), h('div', {}, listeSources(sourcesDeLaPlanche(p)), h('a', { class: 'vers-sources', href: ecrire(sourcesDe(carte.id)) }, t('sources.toutes')))),
     h('p', { class: 'note' }, t('panneau.donnees_du')),
   );
 }
 
-const avertissement = (p: Planche): Node[] =>
+export const avertissement = (p: Planche): Node[] =>
   p.avertissement ? [h('p', { class: 'avertissement' }, p.avertissement)] : [];
 
 /** Les pôles sont des villes : un clic mène à leur pays. */
@@ -269,34 +273,47 @@ function jauge(p: Planche, ligne: Ligne): Node[] {
   ];
 }
 
-function niveauPays(p: Planche, mesure: Mesure, route: Route): Node[] {
-  const fiche = pays.get(route.pays!)!;
-  const ligne = p.lignes.get(fiche.iso)!;
+/** La réponse de la carte pour un pays, en grand : sa classe, et son chiffre quand il y en a un. */
+export function valeurCle(mesure: Mesure, ligne: Ligne): HTMLElement {
   const classe = mesure.classe(ligne);
   // L'unité en toutes lettres est déjà dite par l'intitulé, à côté.
   const grand = mesure.categories ? classe.libelle : mesure.enMots ? mesure.valeur(ligne) : valeur(ligne[mesure.principal], mesure.principal);
   // Sous le grand chiffre : sa précision, ou le nom de sa classe s'il dit autre chose.
   const precision = mesure.detail(ligne) ?? (classe.libelle === grand ? null : classe.libelle);
+  return h(
+    'div',
+    { class: 'valeur-cle' },
+    mesure.teinte && echantillon(classe, 30, 44),
+    h('strong', { class: /^\d/.test(grand) && !mesure.enMots ? null : 'en-mots' }, grand),
+    !mesure.categories && !mesure.enMots &&
+      h('span', {}, h('span', {}, t(`colonnes.${mesure.principal}`)), precision && h('span', { class: 'note' }, precision)),
+  );
+}
+
+export const fiabilite = (ligne: Ligne): HTMLElement =>
+  h('p', { class: `fiabilite fiabilite-${ligne.fiabilite.replace(' ', '-')}` }, t(`fiabilite.${ligne.fiabilite}`));
+
+export function sourcesDeLaLigne(ligne: Ligne): HTMLElement {
+  const ids = ligne.sources.split('|');
+  return ids.length === 1 && ids[0] === SANS_SOURCE ? h('p', {}, SANS_SOURCE) : listeSources(ids);
+}
+
+function niveauPays(p: Planche, mesure: Mesure, route: Route): Node[] {
+  const fiche = pays.get(route.pays!)!;
+  const ligne = p.lignes.get(fiche.iso)!;
   const regions = p.regions.filter((r) => r.iso === fiche.iso);
   const poles = (p.poles ?? []).filter((r) => r.iso === fiche.iso);
   const rangee = (colonne: string, brut: string): HTMLElement[] => [
     h('dt', {}, t(`colonnes.${colonne}`)),
     h('dd', {}, ecrireCellule(p.carte, colonne, brut)),
   ];
-  const ids = ligne.sources.split('|');
   return [
     h('h2', { tabindex: -1 }, fiche.nom),
-    h(
-      'div',
-      { class: 'valeur-cle' },
-      mesure.teinte && echantillon(classe, 30, 44),
-      h('strong', { class: /^\d/.test(grand) && !mesure.enMots ? null : 'en-mots' }, grand),
-      !mesure.categories && !mesure.enMots &&
-        h('span', {}, h('span', {}, t(`colonnes.${mesure.principal}`)), precision && h('span', { class: 'note' }, precision)),
-    ),
+    valeurCle(mesure, ligne),
     ...jauge(p, ligne),
     h('p', { class: 'explication' }, ligne.explication),
     ...avertissement(p),
+    h('a', { class: 'bouton vers-la-fiche', href: ecrire(ficheDe(fiche.iso)) }, t('fiche_pays.ouvrir')),
     ...(p.enumerations ?? []).flatMap((c) => [
       h('h3', {}, t(`colonnes.${c}`)),
       h('ul', { class: 'enumeration' }, ...ligne[c].split(/\s;\s/).map((v) => h('li', {}, valeur(v)))),
@@ -307,9 +324,9 @@ function niveauPays(p: Planche, mesure: Mesure, route: Route): Node[] {
     ...focusRegional(regions, route),
     ...(poles.length ? [h('h3', {}, t('panneau.poles')), listePoles(poles, route)] : []),
     h('h3', {}, t('fiabilite.titre')),
-    h('p', { class: `fiabilite fiabilite-${ligne.fiabilite.replace(' ', '-')}` }, t(`fiabilite.${ligne.fiabilite}`)),
+    fiabilite(ligne),
     h('h3', {}, t('panneau.sources')),
-    ids.length === 1 && ids[0] === SANS_SOURCE ? h('p', {}, SANS_SOURCE) : listeSources(ids),
+    sourcesDeLaLigne(ligne),
   ];
 }
 

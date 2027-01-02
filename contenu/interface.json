@@ -36,7 +36,7 @@
     "limites": "Limites",
     "sources": "Sources",
     "donnees_du": "Données au 1er janvier 2027",
-    "invite": "Choisis un pays ou une zone sur la carte.",
+    "invite": "Choisis un pays sur la carte ou une zone dans la liste.",
     "chiffres_cles": "Chiffres clés",
     "focus_regional": "Focus régional",
     "poles": "Pôles d’emploi",
@@ -53,7 +53,7 @@
     "titre": "Fiabilité",
     "bonne": "Fiabilité bonne : source officielle, ou plusieurs sources concordantes.",
     "moyenne": "Fiabilité moyenne : source unique ou secondaire, à confirmer.",
-    "sans objet": "Aucune donnée pour ce pays.",
+    "sans objet": "Fiabilité : sans objet.",
     "courte": "Fiabilité {niveau}"
   },
   "outils": {
@@ -138,7 +138,7 @@
     "points_regions": "Région à part",
     "seuil_plancher": "Le trait marque le plancher de {seuil}.",
     "ville_imprecise": "Ville non précisée par la source",
-    "capitale": "Mouvement national, placé dans la capitale",
+    "capitale": "Placé par défaut dans la capitale",
     "annees_passees": "Années précédentes"
   },
   "bornes": {

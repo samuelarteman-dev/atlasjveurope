@@ -102,7 +102,7 @@ function monter(): void {
     allerAuContenu,
     motifsCommuns(),
     h(
-      'div',
+      'header',
       { class: 'entete' },
       titreAtlas,
       h('div', { class: 'entete-outils' },

@@ -10,21 +10,57 @@ import { createServer } from 'vite';
 import { lireCsv, type Ligne } from '../src/csv.ts';
 
 const racine = new URL('../', import.meta.url);
-const lire = (chemin: string): string => readFileSync(new URL(chemin, racine), 'utf8');
 const seulement = process.argv.slice(2).map(Number);
 const erreurs: string[] = [];
 const exiger = (condition: unknown, message: string): void => {
   if (!condition) erreurs.push(message);
 };
+function arreterSiErreurs(): void {
+  if (!erreurs.length) return;
+  console.error(erreurs.slice(0, 60).map((e) => `- ${e}`).join('\n'));
+  console.error(`\n${erreurs.length} problème(s).`);
+  process.exit(1);
+}
 
-const atlas = JSON.parse(lire('contenu/atlas.json'));
-const libelles = JSON.parse(lire('contenu/interface.json'));
-const fond = JSON.parse(lire('geo/europe.topojson'));
+// 0. Les fichiers se lisent : bon encodage, bonne ponctuation, autant de cellules que de colonnes.
+function lire(chemin: string): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(readFileSync(new URL(chemin, racine)));
+  } catch {
+    erreurs.push(`${chemin} : accents illisibles, enregistre le fichier en UTF-8`);
+    return '';
+  }
+}
+function lireJson(chemin: string): any {
+  const texte = lire(chemin);
+  try {
+    return texte && JSON.parse(texte);
+  } catch (e) {
+    const ligne = /line (\d+)/.exec(String(e))?.[1];
+    erreurs.push(`${chemin}${ligne ? `, vers la ligne ${ligne}` : ''} : virgule ou guillemet en trop, ou manquant`);
+  }
+}
+
+const atlas = lireJson('contenu/atlas.json');
+const libelles = lireJson('contenu/interface.json');
+const fond = lireJson('geo/europe.topojson');
 const tables = new Map(
   readdirSync(new URL('data/', racine))
     .filter((f) => f.endsWith('.csv'))
     .map((f) => [f, lireCsv(lire(`data/${f}`))]),
 );
+for (const [fichier, { colonnes, tailles }] of tables) {
+  if (colonnes.length === 1) exiger(!colonnes[0].includes(';'), `data/${fichier} : colonnes séparées par des points-virgules, il faut des virgules`);
+  tailles.forEach((n, i) =>
+    exiger(
+      n === colonnes.length,
+      `data/${fichier}, ligne ${i + 2} : ${n} cellules au lieu de ${colonnes.length}. Un texte qui contient une virgule se met entre guillemets droits`,
+    ),
+  );
+}
+// Le reste n'aurait pas de sens sur un fichier mal lu.
+arreterSiErreurs();
+
 const lignes = (fichier: string): Ligne[] => tables.get(fichier)?.lignes ?? [];
 const pays = lignes('pays.csv');
 const SANS_SOURCE = 'aucune source mobilisée';
@@ -54,10 +90,9 @@ for (const p of pays) {
   exiger(zone?.pays.includes(p.iso), `Zones : ${p.iso} absent de « ${p.zone} » dans atlas.json`);
 }
 
-// 3. Aucune cellule vide, aucune rangée bancale.
+// 3. Aucune cellule vide.
 for (const [fichier, { colonnes, lignes }] of tables)
   lignes.forEach((l, i) => {
-    exiger(Object.keys(l).length === colonnes.length, `${fichier}, ligne ${i + 2} : nombre de colonnes`);
     for (const c of colonnes) exiger(l[c].trim() !== '', `${fichier}, ligne ${i + 2} : cellule « ${c} » vide`);
   });
 
@@ -84,6 +119,17 @@ for (const carte of atlas.cartes) {
   exiger(tables.get(fichier)?.colonnes.includes(colonne), `Carte ${carte.id} : colonne « ${colonne} » introuvable`);
   for (const l of lignes(fichier))
     exiger(classesPour(l[colonne], ids).length === 1, `Carte ${carte.id} : « ${l[colonne]} » n'a pas de classe de légende`);
+}
+
+// Les couleurs s'écrivent toutes pareil, et le blanc se lit sur chaque « accent ».
+const contrasteDuBlanc = (hexa: string): number => {
+  const [r, v, b] = [1, 3, 5].map((i) => parseInt(hexa.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 1.05 / (0.2126 * r + 0.7152 * v + 0.0722 * b + 0.05);
+};
+for (const carte of atlas.cartes) {
+  for (const { id, couleur } of [{ id: 'accent', couleur: carte.accent }, ...carte.legende])
+    exiger(/^#[0-9a-f]{6}$/i.test(couleur), `atlas.json, carte ${carte.id} : la couleur de « ${id} » s'écrit comme #1a2b3c, pas « ${couleur} »`);
+  exiger(contrasteDuBlanc(carte.accent) >= 4.5, `atlas.json, carte ${carte.id} : accent ${carte.accent} trop clair, le titre blanc ne s'y lit pas`);
 }
 
 // 5. Chaque identifiant de source existe.
@@ -115,11 +161,7 @@ for (const [ou, texte] of textes) exiger(!/[—"]/.test(texte), `${ou} : tiret c
 // Sur des données fausses, l'atlas ne s'ouvrirait même pas : on s'arrête aux points 1 à 6.
 const { ecrans, releves } = erreurs.length ? { ecrans: 0, releves: 0 } : await relireAtlas();
 
-if (erreurs.length) {
-  console.error(erreurs.slice(0, 60).map((e) => `- ${e}`).join('\n'));
-  console.error(`\n${erreurs.length} problème(s).`);
-  process.exit(1);
-}
+arreterSiErreurs();
 console.log(
   `Tout est bon : ${tables.size} fichiers, ${textes.length} textes, ${ecrans} écrans relus, ${releves} textes affichés comparés.`,
 );

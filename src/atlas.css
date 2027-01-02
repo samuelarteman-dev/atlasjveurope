@@ -359,7 +359,7 @@ button {
 .bouton-vue:hover {
   text-decoration: underline;
 }
-.bandeau :focus-visible {
+.bandeau :not([tabindex='-1']):focus-visible {
   outline-color: #fff;
   box-shadow: 0 0 0 2px var(--encre);
 }
@@ -494,6 +494,7 @@ button {
 .legende .plancher::after {
   content: '';
   position: absolute;
+  pointer-events: none;
   background: var(--encre);
   top: -3px;
   right: -3px;
@@ -1628,6 +1629,42 @@ button {
 }
 
 /* Onglets trop serrés : le nom passe sous le numéro */
+/* Au doigt, chaque lien répond sur 44 px au moins. Une source répond sur toute sa ligne, éditeur et date compris. */
+@media (pointer: coarse), (max-width: 640px) {
+  .sources li,
+  .source-titre,
+  .chapitre h3 {
+    position: relative;
+  }
+  .sources li {
+    min-height: 44px;
+  }
+  .sources a::after,
+  .source-titre a::after,
+  .chapitre h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .chapitre h3 a::after {
+    inset: -10px 0;
+  }
+  .element-source a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .fil a,
+  .fil [aria-current] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .frise input {
+    height: 44px;
+  }
+}
+
 @media (max-width: 1330px) and (min-width: 1000px) {
   .onglets a {
     flex-direction: column;

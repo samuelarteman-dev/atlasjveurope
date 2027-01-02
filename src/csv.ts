@@ -1,7 +1,8 @@
-/** Lecture d'un CSV (RFC 4180). Aucune valeur n'est convertie ni nettoyée. */
+/** Lecture d'un CSV (RFC 4180). Aucune valeur n'est convertie ni nettoyée. « tailles » compte les cellules de chaque ligne. */
 export type Ligne = Record<string, string>;
 
-export function lireCsv(texte: string): { colonnes: string[]; lignes: Ligne[] } {
+export function lireCsv(brut: string): { colonnes: string[]; lignes: Ligne[]; tailles: number[] } {
+  const texte = brut.replace(/^\uFEFF/, '');
   const rangees: string[][] = [];
   let rangee: string[] = [];
   let cellule = '';
@@ -31,5 +32,5 @@ export function lireCsv(texte: string): { colonnes: string[]; lignes: Ligne[] } 
   }
   const colonnes = rangees.shift() ?? [];
   const lignes = rangees.map((r) => Object.fromEntries(colonnes.map((c, i) => [c, r[i] ?? ''])));
-  return { colonnes, lignes };
+  return { colonnes, lignes, tailles: rangees.map((r) => r.length) };
 }

@@ -276,6 +276,8 @@ export class Rendu {
 
   readonly groupes = new Map<string, SVGGElement>();
   private formes: ReadonlyMap<string, Formes> = new Map();
+  /** Le pays où se trouve le focus du clavier. */
+  private auFocus: string | null = null;
   private readonly survolables = new Map<string, { casse: SVGPathElement; trait: SVGPathElement }>();
   private ordre: string[] = [];
   /** Les cercles proportionnels affichés, au repère de l'écran. */
@@ -341,6 +343,9 @@ export class Rendu {
     for (const [iso, { trace }] of fond.formes)
       for (const c of this.groupes.get(iso)!.querySelectorAll('path')) c.setAttribute('d', trace);
     mettreAEchelle(this.motifsFixes, echelle);
+    // Le fond a changé d'échelle : un contour déjà tracé garderait l'ancienne. La sélection, elle, se redessine avec l'habillage.
+    this.entourer('survol', null);
+    this.entourer('focus', this.auFocus);
     this.appliquerTransformation(this.transformation);
   }
 
@@ -379,6 +384,7 @@ export class Rendu {
 
   /** Contour d'un pays pour le survol, le focus ou la sélection. */
   entourer(role: 'survol' | 'focus' | 'selection', iso: string | null): void {
+    if (role === 'focus') this.auFocus = iso;
     const { casse, trait } = this.survolables.get(role)!;
     const d = iso ? this.formes.get(iso)!.trace : '';
     const e = this.options.echelle;
@@ -891,6 +897,8 @@ export class Rendu {
           // Sur une seule ligne, le nom toucherait le bord.
           if (Math.hypot(l / 2, ht / 2) > cercle.r + (lignes.length > 1 ? e : -4 * e)) continue;
           const { cx, cy } = cercle;
+          // Un cercle à moitié sorti du cadre ne porte pas un nom coupé.
+          if (cx - l / 2 < 3 || cx + l / 2 > largeur - 3 || cy - ht / 2 < 3 || cy + ht / 2 > hauteur - 3) continue;
           return { cx, cy, corps, lignes, chiffre, boite: [cx - l / 2, cy - ht / 2 - e, cx + l / 2, cy + ht / 2 + e], part: 1 };
         }
     }

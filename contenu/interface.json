@@ -4,7 +4,8 @@
     "carte_precedente": "Carte précédente",
     "carte_suivante": "Carte suivante",
     "retour_europe": "Revenir à l’Europe",
-    "fil_europe": "Europe"
+    "fil_europe": "Europe",
+    "cartes": "Les dix cartes"
   },
   "recherche": {
     "etiquette": "Rechercher un pays",
@@ -19,7 +20,8 @@
     "limites": "Limites",
     "sources": "Sources",
     "donnees_du": "Données au 1er janvier 2027",
-    "invite": "Choisis un pays ou une zone sur la carte."
+    "invite": "Choisis un pays ou une zone sur la carte.",
+    "chiffres_cles": "Chiffres clés"
   },
   "fiche_pays": {
     "ouvrir": "Ce pays en dix cartes",
@@ -45,7 +47,8 @@
     "zoom_plus": "Zoomer",
     "zoom_moins": "Dézoomer",
     "zoom_reset": "Recadrer",
-    "fermer": "Fermer"
+    "fermer": "Fermer",
+    "geste_mobile": "Deux doigts pour déplacer ou agrandir la carte."
   },
   "bascules": {
     "carte_02": [
@@ -75,13 +78,59 @@
     "en_vigueur": "En vigueur",
     "leve": "Levé",
     "retrait": "Retrait par l’éditeur",
-    "jamais": "Jamais interdit"
+    "jamais": "Jamais interdit",
+    "en_preparation": "Carte en préparation"
   },
   "accessibilite": {
     "aller_au_contenu": "Aller au contenu",
     "carte": "Carte de l’Europe : {titre}",
     "pays_selectionne": "{pays} sélectionné",
-    "legende_filtre": "Afficher seulement : {libelle}"
+    "legende_filtre": "Afficher seulement : {libelle}",
+    "fil": "Fil d’Ariane",
+    "panneau": "Explications",
+    "pays_carte": "{pays} : {valeur}",
+    "mode_emploi_carte": "Flèches pour aller d’un pays à l’autre, Entrée pour ouvrir sa fiche, Échap pour revenir à l’Europe.",
+    "nouvel_onglet": "Nouvel onglet",
+    "sans_javascript": "Cet atlas a besoin de JavaScript pour s’afficher."
+  },
+  "onglets": {
+    "1": "Aides",
+    "2": "Économie",
+    "3": "Propriétaires",
+    "4": "Exode",
+    "5": "Loot boxes",
+    "6": "Âge",
+    "7": "Interdictions",
+    "8": "Stop Killing Games",
+    "9": "Syndicats",
+    "10": "Langues"
+  },
+  "legende": {
+    "titre": "Légende",
+    "nombre": "{nombre} pays",
+    "mesure": "Mesure affichée"
+  },
+  "bornes": {
+    "moins_de": "moins de {max}",
+    "entre": "{min} à {max}",
+    "et_plus": "{min} et plus"
+  },
+  "unites": {
+    "pourcent": "{nombre} %"
+  },
+  "colonnes": {
+    "pays": "Pays",
+    "zone": "Zone",
+    "signatures": "Signatures valides",
+    "seuil": "Seuil national",
+    "pourcentage_seuil": "Part du seuil national",
+    "signatures_100k_hab": "Signatures pour 100 000 habitants",
+    "seuil_atteint": "Seuil atteint",
+    "population_2025": "Population en 2025",
+    "fiabilite": "Fiabilité"
+  },
+  "export": {
+    "sources": "Sources : {liste}"
   },
   "pied": {
     "frontieres": "À propos des frontières",

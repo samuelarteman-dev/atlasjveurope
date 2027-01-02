@@ -1,0 +1,1053 @@
+:root {
+  --mer: #dcebf5;
+  --terre: #ffffff;
+  --contexte: #eef2f6;
+  --encre: #14213d;
+  --encre-douce: #4a5570;
+  --accent: #0f6b57;
+  --titre: 'Bricolage Grotesque Variable', sans-serif;
+  --texte: 'Atkinson Hyperlegible', 'Bricolage Grotesque Variable', sans-serif;
+  --marge: clamp(16px, 2.4vw, 40px);
+  --haut-onglets: 60px;
+  --bascule: 250ms ease-out;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font: 17px/1.5 var(--texte);
+  color: var(--encre);
+  background: var(--terre);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--titre);
+  font-weight: 800;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+.icone,
+.echantillon {
+  flex: none;
+  display: block;
+}
+.note {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--encre-douce);
+}
+.hors-ecran {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.motifs-communs {
+  position: absolute;
+}
+
+/* Un seul dessin de focus, partout : encre, puis blanc, puis encre. */
+:focus-visible {
+  outline: 3px solid var(--encre);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--terre);
+}
+[tabindex='-1']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.aller-au-contenu {
+  position: absolute;
+  z-index: 30;
+  left: var(--marge);
+  top: 6px;
+  padding: 10px 16px;
+  background: var(--encre);
+  color: #fff;
+  transform: translateY(-200%);
+}
+.aller-au-contenu:focus {
+  transform: none;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--encre);
+  background: var(--terre);
+  text-decoration: none;
+  line-height: 1.2;
+}
+.bouton:hover {
+  background: var(--encre);
+  color: #fff;
+}
+
+/* En-tête */
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 7px var(--marge);
+}
+.titre-atlas {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font: 800 21px/1.15 var(--titre);
+  text-decoration: none;
+}
+.titre-atlas:hover {
+  text-decoration: underline;
+}
+.recherche {
+  position: relative;
+  width: min(360px, 100%);
+}
+.recherche label {
+  position: absolute;
+  inset: 0 auto 0 12px;
+  display: grid;
+  place-items: center;
+}
+.recherche input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px 0 42px;
+  border: 2px solid var(--encre);
+  border-radius: 0;
+  background: var(--terre);
+  color: inherit;
+  font: inherit;
+}
+.recherche input::placeholder {
+  color: var(--encre-douce);
+  opacity: 1;
+}
+.recherche ul,
+.recherche-vide:not(:empty) {
+  position: absolute;
+  z-index: 25;
+  top: 42px;
+  left: 0;
+  right: 0;
+  border: 2px solid var(--encre);
+  background: var(--terre);
+}
+.recherche-vide:not(:empty) {
+  padding: 10px 12px;
+}
+.recherche li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.recherche li span {
+  font-size: 15px;
+  text-align: right;
+}
+.recherche li[aria-selected='true'],
+.recherche li:hover {
+  background: var(--encre);
+  color: #fff;
+}
+
+/* Les dix intercalaires */
+.onglets {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: var(--haut-onglets);
+  padding: 0 var(--marge);
+  background: var(--terre);
+  border-bottom: 6px solid var(--accent);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  transition: border-color var(--bascule);
+}
+.onglets::-webkit-scrollbar {
+  display: none;
+}
+.onglets a {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 11px;
+  border-radius: 7px 7px 0 0;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: 1;
+}
+.onglets a:hover .onglet-nom {
+  text-decoration: underline;
+}
+.onglets a[aria-current] {
+  height: 54px;
+}
+.onglets a[aria-current] .onglet-nom {
+  font-weight: 700;
+}
+.onglets a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+  box-shadow: none;
+}
+.onglet-numero {
+  font: 800 23px/1 var(--titre);
+}
+.onglet-nom {
+  font-size: 15px;
+}
+
+/* Bandeau de la planche */
+.bandeau {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 36px);
+  min-height: 104px;
+  padding: 10px var(--marge);
+  background: var(--accent);
+  color: #fff;
+  overflow: hidden;
+  scroll-margin-top: var(--haut-onglets);
+  transition: background-color var(--bascule);
+}
+.bandeau-numero {
+  align-self: center;
+  margin: -40px 0;
+  font: 800 146px/1 var(--titre);
+  letter-spacing: -0.04em;
+}
+.bandeau-titres {
+  flex: 1;
+  min-width: 0;
+}
+.bandeau-partie {
+  margin-bottom: 4px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.bandeau h1 {
+  font-size: clamp(27px, 3vw, 42px);
+  line-height: 1.04;
+}
+.bandeau-sous-titre {
+  margin-top: 3px;
+  line-height: 1.3;
+}
+.bandeau-vues {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.bascule {
+  display: flex;
+  border: 2px solid #fff;
+}
+.bascule button,
+.bouton-vue {
+  min-height: 44px;
+  padding: 8px 14px;
+  line-height: 1.2;
+  color: #fff;
+  transition:
+    background-color var(--bascule),
+    color var(--bascule);
+}
+.bascule button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--encre);
+  font-weight: 700;
+}
+.bouton-vue {
+  border: 2px solid #fff;
+}
+.bascule button:not([aria-pressed='true']):hover,
+.bouton-vue:hover {
+  text-decoration: underline;
+}
+.bandeau :focus-visible {
+  outline-color: #fff;
+  box-shadow: 0 0 0 2px var(--encre);
+}
+
+/* Planche : carte aux deux tiers, panneau au tiers */
+.planche {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: clamp(24px, 2.6vw, 44px);
+  max-width: 1860px;
+  margin: 0 auto;
+  padding: 14px var(--marge) 48px;
+}
+.colonne-carte {
+  position: sticky;
+  top: calc(var(--haut-onglets) + 14px);
+  align-self: start;
+}
+.en-preparation .colonne-carte {
+  display: none;
+}
+
+.legende {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 8px;
+}
+.legende li {
+  flex: 1 1 0;
+  display: flex;
+}
+.legende button {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 4px;
+  min-height: 74px;
+  padding-bottom: 2px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.legende .echantillon {
+  width: 100%;
+  height: 20px;
+  outline: 1px solid rgb(20 33 61 / 0.25);
+  outline-offset: -1px;
+}
+.legende button:hover .legende-libelle {
+  text-decoration: underline;
+}
+.legende button[aria-pressed='true'] .echantillon {
+  outline: 3px solid var(--encre);
+}
+.legende button[aria-pressed='true'] .legende-libelle {
+  font-weight: 700;
+}
+.legende-nombre {
+  font-weight: 700;
+}
+.legende-nombre:empty {
+  display: none;
+}
+
+/* Assez large, la légende passe à gauche : la hauteur gagnée va à la carte. Le tableau, lui, veut la largeur. */
+@media (min-width: 1250px) {
+  .planche:not(.vue-tableau) {
+    .colonne-carte {
+      display: grid;
+      grid-template-columns: 148px minmax(0, 1fr);
+      column-gap: 16px;
+    }
+    .zone-carte,
+    .outils {
+      grid-column: 2;
+    }
+    .zone-legende {
+      grid-row: 1;
+    }
+    .legende {
+      flex-direction: column;
+      gap: 2px;
+      margin: 0;
+    }
+    .legende li {
+      flex: none;
+    }
+    .legende button {
+      grid-template-columns: 30px 1fr;
+      align-items: center;
+      align-content: center;
+      gap: 0 10px;
+      min-height: 46px;
+      padding: 4px 0;
+    }
+    .legende .echantillon {
+      grid-row: span 2;
+      height: 30px;
+    }
+    .legende-libelle:has(+ .legende-nombre:empty) {
+      grid-row: span 2;
+    }
+    .legende-nombre {
+      grid-column: 2;
+    }
+    .carte-cadre {
+      height: clamp(440px, calc(100dvh - 254px), 1040px);
+    }
+    /* Posés sur la carte, les boutons cachaient le Portugal. */
+    .carte-boutons {
+      left: -166px;
+      bottom: -7px;
+      grid-auto-flow: column;
+    }
+    .carte-boutons button + button {
+      border-top: 0;
+      border-left: 2px solid var(--encre);
+    }
+  }
+}
+
+/* La carte murale : un cadre d'encre, une baguette en haut et en bas */
+.carte-cadre {
+  position: relative;
+  height: clamp(440px, calc(100dvh - 390px), 1040px);
+  border: 2px solid var(--encre);
+  border-width: 7px 2px;
+  background: var(--mer);
+}
+.carte-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Un doigt fait défiler la page, deux doigts restent pour la carte. */
+  touch-action: pan-x pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.carte-svg.zoomee {
+  cursor: grab;
+}
+.carte-svg.zoomee:active {
+  cursor: grabbing;
+}
+.carte-svg path {
+  vector-effect: non-scaling-stroke;
+}
+.carte-svg .aplat {
+  transition: fill var(--bascule);
+}
+.carte-svg .trame,
+.carte-svg .teinte {
+  transition: opacity var(--bascule);
+}
+.carte-svg .pays,
+.carte-svg .pastille {
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+}
+.carte-svg .pastille:hover .bord,
+.carte-svg .pastille-survol .bord,
+.carte-svg .pastille-focus .bord {
+  stroke-width: 4;
+}
+.carte-boutons {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: grid;
+  border: 2px solid var(--encre);
+  background: var(--terre);
+}
+.carte-boutons button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.carte-boutons button + button {
+  border-top: 2px solid var(--encre);
+}
+.carte-boutons button:hover {
+  background: var(--encre);
+  color: #fff;
+}
+.carte-boutons :focus-visible {
+  outline-offset: -6px;
+  box-shadow: none;
+}
+
+.infobulle {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 16px;
+  width: max-content;
+  max-width: 330px;
+  padding: 10px 14px 12px;
+  border: 2px solid var(--encre);
+  background: var(--terre);
+  pointer-events: none;
+}
+.infobulle-nom,
+.infobulle-valeur {
+  font: 800 20px/1.25 var(--titre);
+}
+.infobulle p {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.outils .bouton {
+  font-size: 15px;
+}
+.geste {
+  display: none;
+}
+@media (max-width: 999px) and (pointer: coarse) {
+  .geste {
+    display: block;
+  }
+}
+
+/* Panneau d'explications */
+.panneau {
+  scroll-margin-top: calc(var(--haut-onglets) + 14px);
+  min-width: 0;
+}
+.panneau > h2 {
+  margin: 6px 0 10px;
+  font-size: 34px;
+}
+.panneau h3 {
+  margin: 26px 0 8px;
+  font-size: 20px;
+}
+.panneau-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+}
+.vers-la-carte {
+  display: none;
+}
+.fil ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.fil li {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+}
+.fil li .icone {
+  margin: 0 5px;
+}
+.fil a,
+.fil [aria-current] {
+  display: inline-block;
+  padding: 3px 0;
+}
+.fil [aria-current] {
+  font-weight: 700;
+}
+.chapeau {
+  margin-top: 4px;
+  font: 600 23px/1.3 var(--titre);
+}
+.a-retenir li {
+  position: relative;
+  padding: 9px 0 9px 22px;
+  border-top: 1px solid rgb(20 33 61 / 0.22);
+}
+.a-retenir li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 17px;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+}
+.explication {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.liste-zones,
+.liste-pays {
+  margin-top: 8px;
+  border-bottom: 1px solid rgb(20 33 61 / 0.22);
+}
+.liste-pays {
+  margin-top: 20px;
+}
+.liste-zones a,
+.liste-pays a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 0;
+  border-top: 1px solid rgb(20 33 61 / 0.22);
+  text-decoration: none;
+  line-height: 1.25;
+}
+.liste-zones a {
+  justify-content: space-between;
+}
+.liste-zones a:hover > span:first-child,
+.liste-pays a:hover span {
+  text-decoration: underline;
+}
+.bandelette {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.liste-valeur {
+  margin-left: auto;
+  font: 800 20px/1 var(--titre);
+}
+
+.valeur-cle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 2px 0 14px;
+  line-height: 1.25;
+}
+.valeur-cle strong {
+  font: 800 46px/1 var(--titre);
+  white-space: nowrap;
+}
+.valeur-cle > span {
+  display: grid;
+}
+.chiffres {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.chiffres dt,
+.chiffres dd {
+  padding: 7px 0;
+  border-top: 1px solid rgb(20 33 61 / 0.22);
+}
+.chiffres dd {
+  padding-left: 16px;
+  text-align: right;
+  font-weight: 700;
+}
+.fiabilite {
+  padding-left: 12px;
+  border-left: 6px solid var(--encre);
+}
+.fiabilite-moyenne {
+  border-left-style: dashed;
+}
+.fiabilite-sans-objet {
+  border-left-style: dotted;
+}
+.sources li {
+  padding: 5px 0;
+  line-height: 1.35;
+}
+.sources a .icone {
+  display: inline-block;
+  margin-left: 5px;
+  vertical-align: -1px;
+}
+.sources a {
+  overflow-wrap: anywhere;
+}
+.source-details {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  font-size: 15px;
+  color: var(--encre-douce);
+}
+.retour {
+  margin-top: 26px;
+}
+
+.coulisses {
+  margin-top: 30px;
+  border-top: 3px solid var(--encre);
+}
+.coulisses details {
+  border-bottom: 1px solid rgb(20 33 61 / 0.22);
+}
+.coulisses summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  font: 800 18px/1.2 var(--titre);
+  cursor: pointer;
+  list-style: none;
+}
+.coulisses summary::-webkit-details-marker {
+  display: none;
+}
+.coulisses summary:hover span {
+  text-decoration: underline;
+}
+.coulisses details[open] .icone path {
+  d: path('M5 12h14');
+}
+.details-corps {
+  padding-bottom: 14px;
+}
+.details-corps .icone path {
+  d: path('M14 4h6v6M20 4l-9 9M18 14v6H4V6h6') !important;
+}
+.coulisses > .note {
+  margin-top: 12px;
+}
+
+/* Tableau */
+.tableau {
+  max-height: calc(100dvh - 200px);
+  min-height: 420px;
+  overflow: auto;
+  border: 2px solid var(--encre);
+  border-width: 7px 2px;
+}
+.tableau table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  line-height: 1.25;
+}
+.tableau caption {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.tableau th,
+.tableau td {
+  padding: 3px 9px;
+  height: 44px;
+  text-align: left;
+  border-bottom: 1px solid rgb(20 33 61 / 0.18);
+}
+.tableau .chiffre {
+  text-align: right;
+  white-space: nowrap;
+}
+.tableau thead .chiffre {
+  white-space: normal;
+}
+.tableau td:nth-child(2) {
+  font-size: 15px;
+}
+.tableau thead th {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  padding: 0;
+  height: auto;
+  vertical-align: bottom;
+  background: var(--contexte);
+  border-bottom: 2px solid var(--encre);
+  font-size: 15px;
+}
+.tableau thead button {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+}
+.tableau thead .chiffre button {
+  justify-content: flex-end;
+  text-align: right;
+}
+.tableau thead button:hover {
+  text-decoration: underline;
+}
+.tableau :focus-visible {
+  outline-offset: -4px;
+  box-shadow: none;
+}
+.tableau tbody th {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  background: var(--terre);
+}
+.tableau thead th:first-child {
+  z-index: 3;
+  left: 0;
+}
+.tableau tbody a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+}
+.tableau .choisi > * {
+  background: var(--encre);
+  color: #fff;
+}
+
+/* Pied */
+.pied {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px clamp(24px, 2.6vw, 44px);
+  padding: 28px var(--marge) 40px;
+  border-top: 7px solid var(--encre);
+  font-size: 15px;
+}
+.pied h2 {
+  margin-bottom: 6px;
+  font-size: 18px;
+}
+.pied p {
+  max-width: 70ch;
+}
+
+/* Onglets trop serrés : le nom passe sous le numéro */
+@media (max-width: 1330px) and (min-width: 1000px) {
+  .onglets a {
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 8px;
+  }
+  .onglet-numero {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 1160px) {
+  .bandeau {
+    flex-wrap: wrap;
+  }
+  .bandeau-titres {
+    flex-basis: 50%;
+  }
+  .bandeau-vues {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* Ici les boutons de zoom passent sous la carte : posés dessus, ils cachaient la péninsule Ibérique. */
+@media (max-width: 1249px) {
+  .carte-cadre {
+    margin-bottom: 52px;
+  }
+  .carte-boutons {
+    left: auto;
+    right: -2px;
+    bottom: -59px;
+    grid-auto-flow: column;
+  }
+  .carte-boutons button + button {
+    border-top: 0;
+    border-left: 2px solid var(--encre);
+  }
+  .geste {
+    position: absolute;
+    left: 0;
+    right: 180px;
+    bottom: -56px;
+  }
+}
+
+/* Une seule colonne : carte en haut, panneau dessous */
+@media (max-width: 999px) {
+  .planche {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding-top: 0;
+  }
+  .colonne-carte {
+    display: contents;
+  }
+  .zone-carte {
+    margin: 0 calc(-1 * var(--marge));
+    min-width: 0;
+  }
+  .zone-legende {
+    margin-top: -12px;
+  }
+  .zone-carte { order: 1; }
+  .zone-legende { order: 2; }
+  .panneau { order: 3; }
+  .outils { order: 4; }
+  .carte-boutons {
+    right: var(--marge);
+  }
+  .geste {
+    left: var(--marge);
+  }
+  .carte-cadre {
+    height: min(98vw, 72dvh);
+    border-width: 0 0 7px;
+  }
+  .tableau {
+    border-width: 0 0 7px;
+    max-height: 70dvh;
+  }
+  .legende {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 0 14px;
+    margin: 10px 0 0;
+  }
+  .legende button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    min-height: 44px;
+    padding: 4px 0;
+  }
+  .legende .echantillon {
+    width: 30px;
+    height: 26px;
+  }
+  .legende-libelle {
+    flex: 1;
+  }
+  .vers-la-carte {
+    display: inline-flex;
+    flex: none;
+    font-size: 15px;
+  }
+  .fil a,
+  .fil [aria-current] {
+    padding: 11px 0;
+  }
+  .panneau-tete {
+    flex-wrap: wrap-reverse;
+    justify-content: flex-start;
+  }
+  .pied {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .entete {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding-block: 2px 10px;
+  }
+  .recherche {
+    width: 100%;
+  }
+  .bandeau {
+    gap: 10px 16px;
+  }
+  .bandeau-numero {
+    margin: -14px 0 -30px;
+    font-size: 120px;
+  }
+  .bascule {
+    flex: 1 1 100%;
+  }
+  .bascule button {
+    flex: 1;
+  }
+  .entete .titre-atlas {
+    font-size: 18.5px;
+  }
+  .outils .bouton {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .panneau > h2 {
+    font-size: 30px;
+  }
+  .chapeau {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --bascule: 0ms;
+  }
+}
+
+@media print {
+  .onglets,
+  .recherche,
+  .outils,
+  .carte-boutons,
+  .bandeau-vues {
+    display: none;
+  }
+}

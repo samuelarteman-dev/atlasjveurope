@@ -38,6 +38,8 @@ const TRACES = {
   decroissant: 'M6 9l6 7 6-7',
   externe: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   chevron: 'M9 6l6 6-6 6',
+  lecture: 'M8 5v14l11-7Z',
+  pause: 'M8 5v14M16 5v14',
 } as const;
 
 export const icone = (nom: keyof typeof TRACES, taille = 20): SVGSVGElement =>

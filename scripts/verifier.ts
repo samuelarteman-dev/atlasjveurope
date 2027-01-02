@@ -1,6 +1,7 @@
 /**
  * npm run verifier : contrôle les données, puis ouvre l'atlas en mémoire et relit
  * tout ce qu'il affiche. Sort en erreur au premier lot de problèmes, avec leur liste.
+ * « npm run verifier -- 3 9 » ne relit que ces cartes-là, pour aller vite en cours de route.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
@@ -9,6 +10,7 @@ import { lireCsv, type Ligne } from '../src/csv.ts';
 
 const racine = new URL('../', import.meta.url);
 const lire = (chemin: string): string => readFileSync(new URL(chemin, racine), 'utf8');
+const seulement = process.argv.slice(2).map(Number);
 const erreurs: string[] = [];
 const exiger = (condition: unknown, message: string): void => {
   if (!condition) erreurs.push(message);
@@ -157,7 +159,20 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
   const morceaux = (v: string): string[] => v.split(/\s;\s/);
   /** Ce que le fichier dit, mis en forme ici sans passer par le code de l'atlas. */
   const majuscule = (v: string): string => v[0].toUpperCase() + v.slice(1);
+  const dateEcrite = (v: string): string => {
+    const [an, mois, jour] = v.split('-').map(Number);
+    return `${jour === 1 ? '1er' : jour}\u00a0${new Date(an, mois - 1, jour).toLocaleDateString('fr-FR', { month: 'long' })} ${an}`;
+  };
+  const motif = (id: string): string => atlas.cartes[6].legende.find((c: any) => c.id === id)?.libelle ?? id;
+  const ETATS_DES_STUDIOS: Record<string, string> = {
+    contrôle: libelles.etats.controle,
+    minoritaire: libelles.etats.part_minoritaire,
+    'cession en cours': libelles.etats.cession,
+    fermé: libelles.etats.ferme,
+    indépendant: 'Indépendant',
+  };
   const attendu = (v: string, colonne: string): string => {
+    if (colonne === 'motif_principal') return motif(v);
     if (!/^-?\d+(\.\d+)?$/.test(v)) return v;
     if (colonne === 'annee') return v;
     // « 4.0 » reste « 4,0 » : la précision du fichier fait partie de la donnée.
@@ -167,12 +182,22 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
   };
 
   const permis = new Set(textes.map(([, t]) => t));
+  // Une valeur de fichier prend une majuscule quand elle ouvre une ligne : « équipes », « retrait volontaire ».
+  for (const [ou, t] of textes) if (ou.startsWith('carte-')) permis.add(majuscule(t));
+  for (const l of lignes('carte-09-mobilisations.csv')) permis.add(dateEcrite(l.date)).add(`${dateEcrite(l.date)}, ${l.ville}`);
+  for (const l of lignes('carte-03-studios.csv')) permis.add(`${ETATS_DES_STUDIOS[l.relation]}, ${l.ville}`);
+  for (const l of lignes('carte-07-cas.csv')) permis.add(`${l.pays} · ${motif(l.motif)} · ${majuscule(l.statut)}`).add(`${l.annee.slice(0, 3)}0`);
+  for (let annee = 1985; annee <= 2026; annee++) permis.add(String(annee));
+  // Les deux titres du sondage tiennent sur deux lignes, et le dessin les porte ensemble pour les lecteurs d'écran.
+  const titresSondage = [libelles.colonnes.part_deja_partis_pct, libelles.colonnes.part_sur_le_depart_pct] as string[];
+  permis.add(titresSondage.join(', '));
+  for (const titre of titresSondage) for (const m of titre.matchAll(/ /g)) permis.add(titre.slice(0, m.index)).add(titre.slice(m.index + 1));
   for (const [, t] of textes) if (/\s;\s/.test(t)) for (const m of morceaux(t)) permis.add(m);
   for (const v of poles) permis.add(`${v.pays}, ${v.annee}`);
   // Les cercles témoins de la légende portent des chiffres ronds, qui ne sont dans aucun fichier.
   for (const id of planchesPretes)
     for (const m of planche(id)!.mesures) for (const temoin of m.taille?.temoins ?? []) permis.add(temoin.libelle);
-  for (let n = 0; n <= 42; n++) permis.add(String(n));
+  for (let n = 0; n <= 70; n++) permis.add(String(n));
   for (const [, t] of textes)
     if (/^-?\d+(\.\d+)?$/.test(t)) permis.add(nombre(t)).add(libelles.unites.pourcent.replace('{nombre}', nombre(t)));
   for (const carte of atlas.cartes)
@@ -213,7 +238,74 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
     exiger(w.location.hash === ancre, `${ancre} : adresse réécrite en ${w.location.hash}`);
   };
 
+  /** Une ligne du fichier de points, et ce que l'atlas doit en dire dans la fiche du pays. */
+  interface Element {
+    iso: string[];
+    nom: string;
+    dits: string[];
+    sources: string[];
+    choix: string;
+    contour?: boolean;
+    marque?: string;
+    pointille?: boolean;
+    creuse?: boolean;
+  }
+  const fiabilite = (id: string): string => lignes('sources.csv').find((s) => s.id === id)!.fiabilite;
+  const paire = (nom: string, valeur: string): string => libelles.unites.paire.replace('{nom}', nom).replace('{valeur}', valeur);
+  const courte = (niveau: string): string => libelles.fiabilite.courte.replace('{niveau}', niveau);
+  const ELEMENTS: Record<number, () => Element[]> = {
+    3: () =>
+      lignes('carte-03-studios.csv').map((l) => ({
+        iso: [l.iso],
+        nom: l.studio,
+        dits: [ETATS_DES_STUDIOS[l.relation], l.proprietaire, l.ville, libelles.unites.depuis.replace('{annee}', l.depuis), l.note, courte(l.fiabilite)],
+        sources: [l.source],
+        choix: l.proprietaire,
+        contour: l.relation === 'minoritaire',
+        marque: l.relation === 'cession en cours' ? 'cession' : l.relation === 'fermé' ? 'ferme' : undefined,
+      })),
+    4: () =>
+      lignes('carte-04-mouvements.csv').map((l) => ({
+        iso: [l.iso_depart, l.iso_arrivee],
+        nom: l.entreprise,
+        dits: [l.annee, `${l.ville_depart} vers ${l.ville_arrivee}`, majuscule(l.type), paire(libelles.colonnes.effectif, attendu(l.effectif, '')), l.note, courte(l.fiabilite)],
+        sources: [l.source],
+        choix: l.entreprise,
+        pointille: l.avant_2022 === 'oui',
+        creuse: /non précisées?\b/.test(l.note),
+      })),
+    7: () =>
+      lignes('carte-07-cas.csv').map((l) => ({
+        iso: [l.iso],
+        nom: l.jeu,
+        dits: [l.annee, majuscule(l.statut), motif(l.motif), majuscule(l.decideur), l.note, courte(l.fiabilite), ...(/^\d+$/.test(l.fin) ? [libelles.unites.leve_en.replace('{annee}', l.fin)] : [])],
+        sources: l.sources.split('|'),
+        choix: `${l.annee.slice(0, 3)}0`,
+        contour: !l.statut.startsWith('en vigueur'),
+        marque: l.statut === 'retrait volontaire' ? 'drapeau' : undefined,
+      })),
+    9: () =>
+      lignes('carte-09-mobilisations.csv').map((l) => ({
+        iso: [l.iso],
+        nom: l.titre,
+        dits: [
+          dateEcrite(l.date),
+          majuscule(l.type),
+          l.ville,
+          /^\d+$/.test(l.participants) ? libelles.unites.participants.replace('{nombre}', attendu(l.participants, '')) : paire(libelles.colonnes.participants, l.participants),
+          courte(fiabilite(l.source)),
+          ...(l.position.startsWith('capitale') ? [majuscule(l.position)] : []),
+        ],
+        sources: [l.source],
+        choix: l.date.slice(0, 4),
+        contour: l.position.startsWith('capitale par défaut'),
+      })),
+  };
+  const adresseDe = (id: string): string => lignes('sources.csv').find((s) => s.id === id)!.url;
+  const compter = (selecteur: string): number => document.querySelectorAll(selecteur).length;
+
   for (const carte of atlas.cartes) {
+    if (seulement.length && !seulement.includes(carte.id)) continue;
     const tronc = [atlas.titre, atlas.avertissement_frontieres, carte.titre, carte.sous_titre, carte.partie];
     const base = `#/carte/${carte.id}`;
     if (!planchesPretes.includes(carte.id)) {
@@ -232,6 +324,62 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
       exiger(document.querySelectorAll('.liste-poles li').length === poles.length, `Carte ${carte.id} : ${poles.length} pôles attendus dans la liste`);
       for (const v of villes) exiger(document.querySelector('.liste-poles')?.textContent!.includes(v), `Carte ${carte.id}, pôles : il manque « ${v} »`);
       await visiter(`${base}?bascule=2&vue=tableau`, [...fond, ...poles.map((v) => v.ville)]);
+    }
+    const elements = ELEMENTS[carte.id]?.() ?? [];
+    if (elements.length) {
+      // Chaque ligne du fichier est sur la carte, avec le bon signe.
+      await visiter(base, []);
+      const dessines = [...document.querySelectorAll<SVGGElement>('.zone-carte .point, .zone-carte .flux')];
+      exiger(dessines.length === elements.length, `Carte ${carte.id} : ${elements.length} éléments attendus sur la carte, ${dessines.length} dessinés`);
+      const points = p.mesures[0].points!;
+      elements.forEach((e, i) => {
+        const r = points[i];
+        const ou = `Carte ${carte.id}, « ${e.nom} »`;
+        if (!r) return exiger(false, `${ou} : absent de la carte`);
+        exiger(r.nom === e.nom, `${ou} : l'ordre des points ne suit pas le fichier`);
+        exiger(new Set(points.map((q) => q.id)).size === points.length, `${ou} : deux points ont le même identifiant`);
+        exiger(!!r.marqueur.contour === !!e.contour, `${ou} : plein et contour inversés`);
+        exiger(r.marqueur.marque === e.marque, `${ou} : marque « ${r.marqueur.marque} », attendu « ${e.marque} »`);
+        const trait = dessines.find((d) => d.dataset.repere === r.id)?.querySelector('.trait-flux');
+        if (trait) exiger(trait.hasAttribute('stroke-dasharray') === !!e.pointille, `${ou} : pointillé faux`);
+        // La pointe est le dernier tracé : blanche quand la source ne donne pas la ville.
+        if (trait) exiger((trait.nextElementSibling!.getAttribute('fill') === '#FFFFFF') === e.creuse, `${ou} : pointe creuse ou pleine, l'inverse du fichier`);
+        exiger(!trait === (e.pointille === undefined), `${ou} : flèche attendue`);
+      });
+      if (carte.id === 9)
+        exiger(new Set(points.map((r, i) => `${r.marqueur.forme}|${lignes('carte-09-mobilisations.csv')[i].type}`)).size === 6, 'Carte 9 : une forme par type');
+      // Chaque filtre garde exactement les lignes du fichier qui lui correspondent.
+      const filtres = new Map<string, string[]>();
+      elements.forEach((e, i) => filtres.set(points[i].choix!, [...(filtres.get(points[i].choix!) ?? []), e.nom]));
+      const { choix, frise } = p.mesures.find((m) => m.choix || m.frise)!;
+      exiger(filtres.size === new Set(elements.map((e) => e.choix)).size, `Carte ${carte.id} : filtres confondus`);
+      if (choix) exiger(choix.options.length === filtres.size, `Carte ${carte.id} : ${filtres.size} filtres attendus`);
+      const valeurs = frise ? Array.from({ length: frise.fin - frise.debut + 1 }, (_, i) => String(frise.debut + i)) : [...filtres.keys()];
+      if (frise) exiger(frise.debut === 1985 && frise.fin === 2026, 'Carte 9 : le curseur va de 1985 à 2026');
+      for (const v of valeurs) {
+        const gardes = filtres.get(v) ?? [];
+        await visiter(`${base}?${frise ? 'bascule=2&' : ''}choix=${v}`, [...tronc, ...gardes]);
+        exiger(compter('.liste-elements li') === gardes.length, `Carte ${carte.id}, filtre ${v} : ${gardes.length} éléments attendus dans la liste`);
+        const visibles = frise ? elements.filter((e) => Number(e.choix) <= Number(v)).length : elements.length;
+        exiger(compter('.zone-carte .point, .zone-carte .flux') === visibles, `Carte ${carte.id}, filtre ${v} : ${visibles} éléments attendus sur la carte`);
+        const nets = [...document.querySelectorAll('.zone-carte .point, .zone-carte .flux')].filter((d) => Number(d.getAttribute('opacity') ?? 1) === 1).length;
+        exiger(nets === gardes.length, `Carte ${carte.id}, filtre ${v} : ${gardes.length} éléments mis en avant attendus, ${nets} trouvés`);
+      }
+      await visiter(`${base}?vue=tableau`, [...fond, ...elements.map((e) => e.nom)]);
+      exiger(compter('.tableau table') === 2, `Carte ${carte.id} : deux tableaux attendus`);
+      exiger(compter('.tableau table:first-of-type tbody tr') === elements.length, `Carte ${carte.id} : tableau des points incomplet`);
+    }
+    if (carte.id === 4) {
+      const reponses = lignes('carte-04-sondage.csv');
+      await visiter(`${base}?bascule=2`, [...fond, ...reponses.map((l) => l.pays)]);
+      const barres = [...document.querySelectorAll('.barres rect')].map((r) => Number(r.getAttribute('width')));
+      const parts = ['part_deja_partis_pct', 'part_sur_le_depart_pct'].flatMap((c) => reponses.map((l) => Number(l[c])).filter((n) => !Number.isNaN(n)));
+      exiger(barres.length === parts.length, `Sondage : ${parts.length} barres attendues, ${barres.length} dessinées`);
+      parts.forEach((n, i) => exiger(Math.abs(barres[i] / barres[0] - n / parts[0]) < 1e-6, `Sondage : la barre ${i + 1} ne suit pas sa valeur`));
+      const dits = [...document.querySelectorAll('.barres text')].map((e) => e.textContent);
+      for (const l of reponses) for (const c of ['part_deja_partis_pct', 'part_sur_le_depart_pct']) exiger(dits.includes(attendu(l[c], c)), `Sondage : il manque « ${attendu(l[c], c)} » pour ${l.pays}`);
+      exiger(document.querySelector(`.sondage a[href="${adresseDe(reponses[0].source)}"]`), 'Sondage : source manquante');
+      await visiter(`${base}?bascule=2&vue=tableau`, [...fond, ...reponses.map((l) => l.pays)]);
     }
     if (carte.champ_taille) {
       // La surface suit la valeur : la part du plus grand cercle est le rapport exact des chiffres.
@@ -272,6 +420,16 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
           `${base}/pays/${l.iso} : « ${c} » affiche ${blocs[i]}, le fichier dit ${l[c]}`,
         ),
       );
+      // Les studios, mouvements, cas et dates du pays : tous là, avec leurs mots, leur source et leur fiabilité.
+      const siens = elements.filter((e) => e.iso.includes(l.iso));
+      const fiches = [...document.querySelectorAll('.elements li')];
+      exiger(fiches.length === siens.length, `${base}/pays/${l.iso} : ${siens.length} éléments liés attendus, ${fiches.length} affichés`);
+      siens.forEach((e, i) => {
+        const dits = [...(fiches[i]?.querySelectorAll('h4 span, p, p > span') ?? [])].map((n) => n.textContent);
+        for (const v of [e.nom, ...e.dits]) exiger(dits.includes(v), `${base}/pays/${l.iso}, « ${e.nom} » : il manque « ${v} »`);
+        if (e.creuse !== undefined) exiger((fiches[i]?.querySelector('svg')?.lastElementChild!.getAttribute('fill') === '#FFFFFF') === e.creuse, `${base}/pays/${l.iso}, « ${e.nom} » : la flèche de la fiche n'est pas celle de la carte`);
+        for (const id of e.sources) exiger(fiches[i]?.querySelector(`a[href="${adresseDe(id)}"]`), `${base}/pays/${l.iso}, « ${e.nom} » : source ${id} manquante`);
+      });
       for (const r of regions.filter((r) => Number(r.carte) === carte.id && r.iso === l.iso)) {
         const source = lignes('sources.csv').find((s) => s.id === r.source)!;
         exiger(

@@ -1,16 +1,50 @@
 import { h, s } from '../dom.ts';
+import type { ClasseLegende } from '../donnees.ts';
+import { echantillonFleche, echantillonPoint, estForme } from '../moteur/formes.ts';
 import { BLANC, echantillon, ENCRE } from '../moteur/motifs.ts';
-import type { Mesure, Planche, Taille } from '../planches.ts';
+import type { Choix, Mesure, Planche, Repere, Signe, Taille } from '../modele.ts';
 import { t } from '../textes.ts';
 
-/** Légende active : un clic sur une classe isole ses pays et affiche leur nombre. */
-export function legende(p: Planche, mesure: Mesure, filtre: string | null, filtrer: (id: string | null) => void): HTMLElement[] {
+/** L'échantillon d'une classe : une couleur tramée pour un pays, une forme pour un point, une flèche pour un déplacement. */
+export const dessinClasse = (classe: ClasseLegende, cote?: number): SVGSVGElement =>
+  estForme(classe.motif)
+    ? echantillonPoint({ classe }, cote)
+    : classe.motif.startsWith('trait')
+      ? echantillonFleche(classe, { pointille: classe.motif.includes('pointillé') }, cote, cote)
+      : echantillon(classe);
+
+/** Le même signe que sur la carte, à côté du nom : point ou flèche, plein ou creux. */
+export const dessinRepere = ({ marqueur, trajet }: Repere, cote: number): SVGSVGElement =>
+  trajet
+    ? echantillonFleche(marqueur.classe, { pointille: trajet.pointille, evidee: trajet.imprecis }, cote, cote)
+    : echantillonPoint(marqueur, cote);
+
+const signe = (...formes: SVGElement[]): SVGSVGElement =>
+  s('svg', { width: 30, height: 30, viewBox: '0 0 30 30', 'aria-hidden': 'true', focusable: 'false' }, ...formes);
+
+export function dessinSigne(signal: Signe): SVGSVGElement {
+  if (signal.fleche) return echantillonFleche(null, signal.fleche);
+  if (signal.lisere) return signe(s('rect', { x: 2, y: 2, width: 26, height: 26, fill: BLANC, stroke: ENCRE, 'stroke-width': 3 }));
+  if (signal.region) return signe(s('circle', { cx: 15, cy: 15, r: 8, fill: BLANC, stroke: ENCRE, 'stroke-width': 1.6 }));
+  const dessin = echantillonPoint(signal.marqueur!);
+  if (signal.pale) dessin.setAttribute('opacity', '0.35');
+  return dessin;
+}
+
+interface Gestes {
+  filtrer(id: string | null): void;
+  choisir(id: string | null): void;
+  /** Combien d'éléments de cette classe la carte montre. */
+  compter(classe: ClasseLegende): number;
+}
+
+/** Légende active : un clic sur une classe l'isole et affiche son nombre. Le menu ajoute le filtre propre à la carte. */
+export function legende(p: Planche, mesure: Mesure, filtre: string | null, choisi: string | null, gestes: Gestes): HTMLElement[] {
   const classes = h(
     'ul',
     { class: 'legende', 'aria-label': t('legende.titre') },
     ...mesure.classes.map((classe) => {
       const actif = filtre === classe.id;
-      const total = [...p.lignes.values()].filter((l) => mesure.classe(l).id === classe.id).length;
       return h(
         'li',
         { class: p.jauge && classe.libelle === p.jauge.libelle ? 'plancher' : null },
@@ -21,27 +55,47 @@ export function legende(p: Planche, mesure: Mesure, filtre: string | null, filtr
             'aria-pressed': String(actif),
             'aria-label': t('accessibilite.legende_filtre', { libelle: classe.libelle }),
             'data-classe': classe.id,
-            onclick: () => filtrer(actif ? null : classe.id),
+            onclick: () => gestes.filtrer(actif ? null : classe.id),
           },
-          echantillon(classe),
+          dessinClasse(classe),
           h('span', { class: 'legende-libelle' }, classe.libelle),
-          h('span', { class: 'legende-nombre' }, actif ? t('legende.nombre', { nombre: total }) : null),
+          h('span', { class: 'legende-nombre' }, actif ? mesure.compter(gestes.compter(classe)) : null),
         ),
       );
     }),
   );
-  const reperes = p.regions.length && mesure.points ? [h('p', { class: 'legende-signe' }, signeRegion(), h('span', {}, t('legende.points_regions')))] : [];
-  const lisere = p.lisere ? [h('p', { class: 'legende-signe' }, signeLisere(), h('span', {}, p.lisere.libelle))] : [];
-  const tailles = mesure.taille ? [h('div', { class: 'legende-tailles' })] : [];
-  return [...(mesure.classes.length ? [classes] : []), ...tailles, ...lisere, ...reperes];
+  return [
+    h(
+      'div',
+      { class: 'legende-corps' },
+      mesure.choix && menu(mesure.choix, choisi, gestes.choisir),
+      mesure.classes.length > 0 && classes,
+      mesure.taille && h('div', { class: 'legende-tailles' }),
+    ),
+    ...(mesure.signes.length
+      ? [
+          h(
+            'ul',
+            { class: 'legende-signes' },
+            ...mesure.signes.map((signal) => h('li', { class: 'legende-signe' }, dessinSigne(signal), h('span', {}, signal.libelle))),
+          ),
+        ]
+      : []),
+  ];
 }
 
-const signe = (...formes: SVGElement[]): SVGSVGElement =>
-  s('svg', { width: 30, height: 30, viewBox: '0 0 30 30', 'aria-hidden': 'true', focusable: 'false' }, ...formes);
-const signeRegion = (): SVGSVGElement =>
-  signe(s('circle', { cx: 15, cy: 15, r: 8, fill: BLANC, stroke: ENCRE, 'stroke-width': 1.6 }));
-const signeLisere = (): SVGSVGElement =>
-  signe(s('rect', { x: 2, y: 2, width: 26, height: 26, fill: BLANC, stroke: ENCRE, 'stroke-width': 3 }));
+function menu(choix: Choix, choisi: string | null, choisir: (id: string | null) => void): HTMLElement {
+  const liste = h(
+    'select',
+    { class: choisi ? 'actif' : null },
+    h('option', { value: '' }, choix.tous),
+    ...choix.options.map((o) =>
+      h('option', { value: o.id, selected: o.id === choisi }, t('filtres.option', { nom: o.libelle, nombre: o.nombre })),
+    ),
+  );
+  liste.addEventListener('change', () => choisir(liste.value || null));
+  return h('label', { class: 'menu' }, h('span', {}, choix.libelle), liste);
+}
 
 /** Trois cercles témoins, emboîtés, à la même échelle que la carte. */
 export function cerclesTemoins(taille: Taille, rayonMax: number, corps = 15, police?: string): SVGSVGElement {

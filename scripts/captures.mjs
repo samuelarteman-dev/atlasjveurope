@@ -14,9 +14,13 @@ const ecrans = { bureau: { width: 1440, height: 900 }, mobile: { width: 390, hei
 const parCarte = {
   1: { europe: '', zone: '/zone/nord', pays: '/pays/BE', tableau: '?vue=tableau' },
   2: { europe: '', poles: '?bascule=2', zone: '/zone/sud', pays: '/pays/CY', 'pays-poles': '/pays/PL?bascule=2', tableau: '?vue=tableau' },
+  3: { europe: '', tencent: '?choix=tencent', zone: '/zone/nord', pays: '/pays/SE?repere=dice', tableau: '?vue=tableau' },
+  4: { europe: '', playrix: '?choix=playrix', sondage: '?bascule=2', pays: '/pays/CY', zone: '/zone/balkans', tableau: '?vue=tableau' },
   5: { europe: '', zone: '/zone/ouest', pays: '/pays/BE', tableau: '?vue=tableau' },
   6: { europe: '', zone: '/zone/centre', pays: '/pays/AT', tableau: '?vue=tableau' },
+  7: { europe: '', decennie: '?choix=2000', zone: '/zone/iles', pays: '/pays/RU', tableau: '?vue=tableau' },
   8: { europe: '', habitants: '?bascule=2', zone: '/zone/nord', pays: '/pays/FI', 'hors-ue': '/pays/GB', tableau: '?vue=tableau' },
+  9: { europe: '', annee: '?bascule=2&choix=2024', zone: '/zone/ouest', pays: '/pays/FR', tableau: '?vue=tableau' },
   10: { europe: '', zone: '/zone/balkans', pays: '/pays/ES?repere=galice', absent: '/pays/ME', tableau: '?vue=tableau' },
 };
 const voulues = process.argv.slice(2);
@@ -42,7 +46,7 @@ async function capturer({ ecran, carte, vue, fin }) {
   onglet.on('console', (m) => m.type() === 'error' && console.error(nom, m.text()));
   onglet.on('pageerror', (e) => console.error(nom, e.message));
   await onglet.goto(`${page}#/carte/${carte}${fin}`);
-  await onglet.waitForSelector('html[data-pret]');
+  await onglet.waitForSelector('html[data-pret]', { timeout: 8000 });
   await onglet.waitForTimeout(350);
   await onglet.screenshot({ path: `captures/${nom}.png` });
   await onglet.screenshot({ path: `captures/${nom}-entier.png`, fullPage: true });

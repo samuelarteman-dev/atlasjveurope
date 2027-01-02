@@ -166,7 +166,7 @@ export class VueCarte {
   // Souris et doigt
 
   private sous(cible: EventTarget | null): DOMStringMap {
-    return (cible as Element | null)?.closest?.<SVGElement>('.pays, .pastille, .cercle, .point')?.dataset ?? {};
+    return (cible as Element | null)?.closest?.<SVGElement>('.pays, .pastille, .cercle, .point, .flux')?.dataset ?? {};
   }
   private paysSous(cible: EventTarget | null): string | null {
     return this.sous(cible).iso ?? null;
@@ -176,11 +176,14 @@ export class VueCarte {
     this.svg.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
       const iso = this.paysSous(e.target);
-      this.rendu.entourer('survol', iso);
+      const { groupe } = this.sous(e.target);
+      this.rendu.entourer('survol', groupe ? null : iso);
+      this.rendu.mettreEnValeur(groupe ?? null);
       if (iso && !e.buttons) this.montrerInfobulle(iso, e.clientX, e.clientY, this.sous(e.target).repere);
       else this.cacherInfobulle();
     });
     this.svg.addEventListener('pointerleave', () => {
+      this.rendu.mettreEnValeur(null);
       this.rendu.entourer('survol', null);
       this.cacherInfobulle();
     });

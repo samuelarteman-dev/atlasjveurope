@@ -401,14 +401,56 @@ button {
   display: none;
 }
 
+.legende-signes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-bottom: 8px;
+}
 .legende-signe,
 .legende-tailles {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 8px;
   font-size: 15px;
   line-height: 1.2;
+}
+.legende-tailles {
+  margin-bottom: 8px;
+}
+/* Une forme ou une flèche garde sa taille : étirée comme un aplat, elle ne se reconnaîtrait plus. */
+.legende .echantillon-forme {
+  width: 30px;
+  height: 30px;
+  outline: 0;
+}
+.legende button[aria-pressed='true'] .echantillon-forme {
+  outline: 3px solid var(--encre);
+}
+
+/* Le menu de filtre : propriétaire, entreprise ou décennie */
+.menu {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.menu select {
+  width: 100%;
+  max-width: 340px;
+  height: 44px;
+  padding: 0 6px;
+  border: 2px solid var(--encre);
+  border-radius: 0;
+  background: var(--terre);
+  color: inherit;
+  font: 16px/1.2 var(--texte);
+  text-overflow: ellipsis;
+}
+.menu select.actif {
+  border-color: var(--accent);
+  box-shadow: inset 0 -5px 0 var(--accent);
 }
 .legende-signe svg {
   flex: none;
@@ -436,13 +478,19 @@ button {
 
 /* Assez large, la légende passe à gauche : la hauteur gagnée va à la carte. Le tableau, lui, veut la largeur. */
 @media (min-width: 1250px) {
-  .planche:not(.vue-tableau) {
+  .planche:not(.vue-tableau, .sans-legende) {
+    --colonne-legende: 148px;
+    /* Un nom de propriétaire et son nombre doivent tenir dans le menu. */
+    &.avec-menu {
+      --colonne-legende: 172px;
+    }
     .colonne-carte {
       display: grid;
-      grid-template-columns: 148px minmax(0, 1fr);
+      grid-template-columns: var(--colonne-legende) minmax(0, 1fr);
       column-gap: 16px;
     }
     .zone-carte,
+    .zone-frise,
     .outils {
       grid-column: 2;
     }
@@ -476,8 +524,10 @@ button {
       width: 100%;
       height: 3px;
     }
-    .legende-signe {
-      margin: 10px 0 0;
+    .legende-signes {
+      flex-direction: column;
+      gap: 3px;
+      margin: 8px 0 0;
     }
     .legende-tailles {
       flex-direction: column;
@@ -497,6 +547,18 @@ button {
     .carte-cadre {
       height: clamp(440px, calc(100dvh - 254px), 1040px);
     }
+    /* La légende longe aussi le curseur, et les boutons de zoom descendent avec elle. */
+    &.avec-frise {
+      .carte-cadre {
+        height: clamp(400px, calc(100dvh - 334px), 1040px);
+      }
+      .zone-legende {
+        grid-row: 1 / span 2;
+      }
+      .carte-boutons {
+        bottom: -84px;
+      }
+    }
     /* Fenêtre basse : la légende se tasse pour laisser la place aux boutons. */
     @media (max-height: 780px) {
       .legende {
@@ -507,14 +569,28 @@ button {
         padding: 2px 0;
         line-height: 1.15;
       }
-      .legende-signe {
-        margin-top: 4px;
-        line-height: 1.1;
+      /* Les signes passent sous la carte. */
+      .zone-legende {
+        display: contents;
+      }
+      .legende-corps {
+        grid-row: 1;
+        align-self: start;
+      }
+      .legende-signes {
+        grid-column: 2;
+        grid-row: 3;
+        flex-flow: row wrap;
+        gap: 2px 18px;
+        margin-top: 10px;
+      }
+      .outils {
+        grid-row: 4;
       }
     }
     /* Posés sur la carte, les boutons cachaient le Portugal. */
     .carte-boutons {
-      left: -166px;
+      left: calc(-18px - var(--colonne-legende));
       bottom: -7px;
       grid-auto-flow: column;
     }
@@ -557,6 +633,23 @@ button {
 .carte-svg .trame,
 .carte-svg .teinte {
   transition: opacity var(--bascule);
+}
+.carte-svg .flux {
+  cursor: pointer;
+  transition: opacity var(--bascule);
+}
+.carte-svg .survole .flux:not(.vif) {
+  opacity: 0.12;
+}
+.carte-svg .survole .vif {
+  opacity: 1;
+}
+.carte-svg .vif .trait-flux,
+.carte-svg .choisi .trait-flux {
+  stroke-width: 4;
+}
+.carte-svg .ville {
+  pointer-events: none;
 }
 .carte-svg .pays,
 .carte-svg .cercle,
@@ -651,7 +744,140 @@ button {
   }
 }
 
+/* Le curseur des années */
+.frise {
+  display: grid;
+  grid-template-columns: 44px 148px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 14px;
+  margin-top: 12px;
+}
+.frise-lecture {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--accent);
+  color: #fff;
+}
+.frise-lecture path {
+  fill: currentColor;
+}
+.frise-dit {
+  display: grid;
+  line-height: 1.1;
+}
+.frise-annee {
+  font: 800 30px/1 var(--titre);
+  font-variant-numeric: tabular-nums;
+}
+.frise-piste {
+  position: relative;
+}
+.frise-barres {
+  position: relative;
+  height: 24px;
+  margin: 0 11px;
+}
+.frise-barres span {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--place) * 100%);
+  width: 7px;
+  height: calc(5px + var(--part) * 19px);
+  margin-left: -3.5px;
+  background: var(--encre);
+  opacity: 0.35;
+}
+.frise-barres .passee {
+  opacity: 1;
+}
+.frise input {
+  display: block;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.frise-bornes {
+  grid-column: 3;
+  display: flex;
+  justify-content: space-between;
+  line-height: 1;
+}
+
+/* Le sondage, à la place de la carte */
+.sondage {
+  padding: 18px clamp(14px, 2vw, 28px) 20px;
+  border: 2px solid var(--encre);
+  border-width: 7px 2px;
+}
+.sondage h2 {
+  margin-bottom: 20px;
+  font-size: 26px;
+}
+.sondage h3 {
+  margin: 22px 0 6px;
+  font-size: 18px;
+}
+.sondage .note {
+  margin: 8px 0 2px;
+}
+.barres {
+  display: block;
+  max-width: 100%;
+}
+
 /* Panneau d'explications */
+.elements li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 2px 10px;
+  padding: 11px 0 13px;
+  border-top: 1px solid rgb(20 33 61 / 0.22);
+}
+.elements li > svg {
+  grid-row: span 4;
+  margin-top: -2px;
+}
+.elements li > :not(svg) {
+  grid-column: 2;
+}
+.elements h4 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.element-etat {
+  flex: none;
+  max-width: 55%;
+  font-size: 15px;
+  text-align: right;
+}
+.element-precisions {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.element-precisions span:not(:last-child)::after {
+  content: '·';
+  margin: 0 7px;
+}
+.element-source {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+}
+.liste-elements .liste-valeur {
+  flex: none;
+  font: 400 15px/1.2 var(--texte);
+}
 .avertissement {
   margin-top: 14px;
   padding: 10px 14px;
@@ -942,6 +1168,21 @@ button {
   border: 2px solid var(--encre);
   border-width: 7px 2px;
 }
+.tableau h2 {
+  position: sticky;
+  left: 0;
+  width: max-content;
+  padding: 14px 9px 10px;
+  font-size: 20px;
+}
+.tableau table + h2 {
+  margin-top: 26px;
+}
+.sans-fiche {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
 .tableau table {
   width: 100%;
   border-collapse: separate;
@@ -1016,6 +1257,9 @@ button {
 .tableau thead th:first-child {
   z-index: 3;
   left: 0;
+}
+.tableau tbody th.long {
+  min-width: 290px;
 }
 .tableau tbody a {
   display: flex;
@@ -1111,9 +1355,10 @@ button {
     margin-top: -12px;
   }
   .zone-carte { order: 1; }
-  .zone-legende { order: 2; }
-  .panneau { order: 3; }
-  .outils { order: 4; }
+  .zone-frise { order: 2; }
+  .zone-legende { order: 3; }
+  .panneau { order: 4; }
+  .outils { order: 5; }
   .carte-boutons {
     right: var(--marge);
   }
@@ -1127,6 +1372,25 @@ button {
   .tableau {
     border-width: 0 0 7px;
     max-height: 70dvh;
+  }
+  .tableau tbody th.long {
+    min-width: 210px;
+  }
+  .sondage {
+    border-width: 0 0 7px;
+    padding-inline: var(--marge);
+  }
+  .legende-signes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 2px 14px;
+    margin: 8px 0 0;
+  }
+  .menu {
+    margin: 12px 0 6px;
+  }
+  .menu select {
+    max-width: none;
   }
   .legende {
     display: grid;
@@ -1201,6 +1465,18 @@ button {
   }
   .bascule {
     flex: 1 1 100%;
+  }
+  .frise {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .frise-piste,
+  .frise-bornes {
+    grid-column: 1 / -1;
+  }
+  .frise-dit {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
   }
   .bascule button {
     flex: 1;

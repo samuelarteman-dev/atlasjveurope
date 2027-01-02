@@ -3,8 +3,11 @@ import { s } from './dom.ts';
 import { atlas, csvBrut, sources } from './donnees.ts';
 import { BLANC, ENCRE, jeuDeMotifs, trame } from './moteur/motifs.ts';
 import { POLICE_TEXTE, rayonMaximal, Rendu, type Habillage } from './moteur/rendu.ts';
-import { sourcesDeLaPlanche, type Mesure, type Planche } from './planches.ts';
-import { cerclesTemoins } from './vues/legende.ts';
+import { barres } from './moteur/barres.ts';
+import { estForme } from './moteur/formes.ts';
+import type { Mesure, Planche } from './modele.ts';
+import { sourcesDeLaPlanche } from './planches.ts';
+import { cerclesTemoins, dessinClasse, dessinSigne } from './vues/legende.ts';
 import { feuillePolices } from './polices.ts';
 import { t } from './textes.ts';
 
@@ -27,8 +30,7 @@ function telecharger(contenu: Blob, nom: string): void {
 }
 
 /** Le fichier d'origine, précédé d'une marque UTF-8 pour que les tableurs lisent les accents. */
-export function exporterCsv(p: Planche, mesure: Mesure): void {
-  const fichier = mesure.tableau?.fichier ?? p.carte.fichier_pays;
+export function exporterCsv(fichier: string): void {
   telecharger(new Blob(['\ufeff', csvBrut(fichier)], { type: 'text/csv;charset=utf-8' }), `atlas-jeu-video-${fichier}`);
 }
 
@@ -50,7 +52,13 @@ const mesurer = (texte: string, police: string): number => {
   return ctx.measureText(texte).width;
 };
 
-export function composerImage(p: Planche, mesure: Mesure, habillage: Habillage): SVGSVGElement {
+/** Un signe de la légende, à l'échelle de l'image. */
+function placer(dessin: SVGSVGElement, x: number, y: number): SVGSVGElement {
+  for (const [nom, v] of Object.entries({ x: x - 2, y: y - 5, width: 44, height: 44 })) dessin.setAttribute(nom, String(v));
+  return dessin;
+}
+
+export function composerImage(p: Planche, mesure: Mesure, habillage: Habillage, precision: string | null): SVGSVGElement {
   const { carte } = p;
   const svg = s('svg', { xmlns: 'http://www.w3.org/2000/svg', width: LARGEUR });
   svg.append(s('style', {}, feuillePolices), s('defs', {}, ...jeuDeMotifs('commun', 1.7)));
@@ -72,16 +80,24 @@ export function composerImage(p: Planche, mesure: Mesure, habillage: Habillage):
   );
   ecrire(xTitre, 108 + titre.length * 82 - 24, 34, carte.sous_titre, { fill: BLANC });
 
-  // Carte, toujours cadrée sur l'Europe entière
-  const hautCarte = 1230;
+  // Carte, toujours cadrée sur l'Europe entière. Le sondage, lui, prend la hauteur de ses barres.
+  const graphique = mesure.sondage && barres(mesure.sondage, LARGEUR - 2 * MARGE, null, 1.7);
+  const hautCarte = graphique ? Number(graphique.getAttribute('height')) + 110 : 1230;
+  if (graphique) {
+    graphique.setAttribute('x', String(MARGE));
+    graphique.setAttribute('y', String(hautBandeau + 64));
+    blocs.push(graphique);
+  } else {
   const rendu = new Rendu(s('svg', { x: 0, y: hautBandeau, width: LARGEUR, height: hautCarte }));
   rendu.dimensionner({ largeur: LARGEUR, hauteur: hautCarte, corps: 23, rayon: 19, petitEcran: false, echelle: 1.7 });
   rendu.habiller(habillage);
   blocs.push(rendu.svg);
+  }
 
   // Légende
   let y = hautBandeau + hautCarte + 62;
-  if (mesure.libelle) ecrire(MARGE, y, 30, mesure.libelle, { 'font-weight': 700 });
+  const intitule = [mesure.libelle, precision].filter(Boolean).join(' · ');
+  if (intitule) ecrire(MARGE, y, 30, intitule, { 'font-weight': 700 });
   else y -= 48;
   y += 30;
   let x = MARGE;
@@ -91,23 +107,27 @@ export function composerImage(p: Planche, mesure: Mesure, habillage: Habillage):
       x = MARGE;
       y += 52;
     }
-    const motif = trame(classe, 'commun');
-    blocs.push(s('rect', { x, y, width: 40, height: 34, fill: classe.couleur }));
-    if (motif) blocs.push(s('rect', { x, y, width: 40, height: 34, fill: motif }));
+    if (estForme(classe.motif) || classe.motif.startsWith('trait')) blocs.push(placer(dessinClasse(classe), x, y));
+    else {
+      const motif = trame(classe, 'commun');
+      blocs.push(s('rect', { x, y, width: 40, height: 34, fill: classe.couleur }));
+      if (motif) blocs.push(s('rect', { x, y, width: 40, height: 34, fill: motif }));
+    }
     ecrire(x + 54, y + 26, 26, classe.libelle);
     x += largeur;
   }
   if (mesure.classes.length) y += 52;
   x = MARGE;
-  const signe = (forme: SVGElement, libelle: string): void => {
-    blocs.push(forme);
-    ecrire(x + 54, y + 26, 26, libelle);
-    x += 54 + mesurer(libelle, `400 26px ${POLICE_TEXTE}`) + 44;
-  };
-  if (p.lisere)
-    signe(s('rect', { x: x + 2, y: y + 2, width: 36, height: 30, fill: BLANC, stroke: ENCRE, 'stroke-width': 5 }), p.lisere.libelle);
-  if (p.regions.length && mesure.points)
-    signe(s('circle', { cx: x + 20, cy: y + 17, r: 13.6, fill: BLANC, stroke: ENCRE, 'stroke-width': 2.7 }), t('legende.points_regions'));
+  for (const signe of mesure.signes) {
+    const largeur = 54 + mesurer(signe.libelle, `400 26px ${POLICE_TEXTE}`) + 44;
+    if (x + largeur - 44 > LARGEUR - MARGE) {
+      x = MARGE;
+      y += 52;
+    }
+    blocs.push(placer(dessinSigne(signe), x, y));
+    ecrire(x + 54, y + 26, 26, signe.libelle);
+    x += largeur;
+  }
   if (x > MARGE) y += 52;
   if (mesure.taille) {
     const temoins = cerclesTemoins(mesure.taille, rayonMaximal(LARGEUR, hautCarte) * (mesure.points ? 0.8 : 1), 26, POLICE_TEXTE);
@@ -125,7 +145,7 @@ export function composerImage(p: Planche, mesure: Mesure, habillage: Habillage):
   // Sources, date, origine
   y += 40;
   blocs.push(s('path', { d: `M${MARGE} ${y - 32}H${LARGEUR - MARGE}`, stroke: ENCRE, 'stroke-width': 3 }));
-  const liste = sourcesDeLaPlanche(p)
+  const liste = (mesure.sondage ? [mesure.sondage.source] : sourcesDeLaPlanche(p))
     .map((id) => sources.get(id)!)
     .map((source) => `${source.titre}, ${source.editeur}`)
     .join(' ; ');
@@ -147,8 +167,8 @@ export function composerImage(p: Planche, mesure: Mesure, habillage: Habillage):
   return svg;
 }
 
-export async function exporterPng(p: Planche, mesure: Mesure, habillage: Habillage): Promise<void> {
-  const svg = composerImage(p, mesure, habillage);
+export async function exporterPng(p: Planche, mesure: Mesure, habillage: Habillage, precision: string | null): Promise<void> {
+  const svg = composerImage(p, mesure, habillage, precision);
   const url = URL.createObjectURL(
     new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml;charset=utf-8' }),
   );

@@ -3,9 +3,11 @@ import { h, icone } from '../dom.ts';
 import { atlas, pays, sources, zones } from '../donnees.ts';
 import type { Ligne } from '../csv.ts';
 import { echantillon } from '../moteur/motifs.ts';
-import { ordonner, sourcesDeLaPlanche, type Mesure, type Planche, type Repere } from '../planches.ts';
+import { ecrireCellule, type Mesure, type Planche, type Repere } from '../modele.ts';
+import { ordonner, sourcesDeLaPlanche } from '../planches.ts';
+import { dessinRepere } from './legende.ts';
 import { ecrire, vers, type Route } from '../routeur.ts';
-import { estNombre, t, valeur } from '../textes.ts';
+import { accorder, estNombre, t, valeur } from '../textes.ts';
 
 const SANS_SOURCE = 'aucune source mobilisée';
 
@@ -98,18 +100,18 @@ function listePoles(poles: Repere[], route: Route): HTMLElement {
 /** Les focus régionaux d'un pays. Fiabilité et source sont dites une fois quand les régions les partagent. */
 function focusRegional(regions: Repere[], route: Route): Node[] {
   if (!regions.length) return [];
-  const sourcesCitees = [...new Set(regions.map((r) => r.source))];
+  const sourcesCitees = [...new Set(regions.flatMap((r) => r.sources))];
   return [
     h('h3', {}, t('panneau.focus_regional')),
     ...sourcesCitees.flatMap((source) => [
       h(
         'ul',
         { class: 'regions' },
-        ...regions.filter((r) => r.source === source).map((r) =>
+        ...regions.filter((r) => r.sources.includes(source)).map((r) =>
           h(
             'li',
             { class: r.id === route.repere ? 'mis-en-avant' : null, 'data-repere': r.id },
-            h('h4', {}, r.classe && echantillon(r.classe, 18, 18), h('span', {}, r.nom), h('span', { class: 'region-valeur' }, r.valeur)),
+            h('h4', {}, r.marqueur.classe && echantillon(r.marqueur.classe, 18, 18), h('span', {}, r.nom), h('span', { class: 'region-valeur' }, r.valeur)),
             h('p', {}, r.explication),
           ),
         ),
@@ -120,12 +122,78 @@ function focusRegional(regions: Repere[], route: Route): Node[] {
   ];
 }
 
+/** Entreprises, cas, dates ou déplacements d'un pays, chacun avec sa source. */
+function listeElements({ titre, reperes }: NonNullable<Planche['elements']>, route: Route): Node[] {
+  const siens = reperes.filter((r) => r.isos.includes(route.pays!));
+  if (!siens.length) return [];
+  return [
+    h('h3', {}, titre),
+    h(
+      'ul',
+      { class: 'elements' },
+      ...siens.map((r) =>
+        h(
+          'li',
+          { class: r.id === route.repere ? 'mis-en-avant' : null, 'data-repere': r.id },
+          dessinRepere(r, 28),
+          h('h4', {}, h('span', {}, r.nom), r.etat && h('span', { class: 'element-etat' }, r.etat)),
+          h('p', { class: 'element-precisions' }, ...r.precisions!.map((v) => h('span', {}, v))),
+          r.explication && h('p', {}, r.explication),
+          h(
+            'p',
+            { class: 'element-source note' },
+            ...r.sources.map((id) => {
+              const source = sources.get(id)!;
+              return h(
+                'a',
+                { href: source.url, target: '_blank', rel: 'noopener noreferrer' },
+                h('span', {}, source.titre),
+                h('span', { class: 'hors-ecran' }, t('accessibilite.nouvel_onglet')),
+              );
+            }),
+            h('span', {}, t('fiabilite.courte', { niveau: r.fiabilite })),
+          ),
+        ),
+      ),
+    ),
+  ];
+}
+
+/** Ce que garde le filtre de la carte : les entreprises d'un propriétaire, les cas d'une décennie, les dates d'une année. */
+function selection(mesure: Mesure, route: Route): Node[] {
+  const option = mesure.choix?.options.find((o) => o.id === route.choix);
+  if (!option && !(mesure.frise && route.choix)) return [];
+  const gardes = mesure.points!.filter((r) => r.choix === route.choix);
+  const compte = mesure.frise ? accorder('comptes.dates', gardes.length) : mesure.compter(gardes.length);
+  return [
+    h('h3', {}, t('unites.paire', { nom: option?.libelle ?? route.choix!, valeur: compte })),
+    h(
+      'ul',
+      { class: 'liste-pays liste-elements' },
+      ...gardes.map((r) =>
+        h(
+          'li',
+          {},
+          h(
+            'a',
+            { href: ecrire(vers(route, { pays: r.iso, repere: r.id })) },
+            dessinRepere(r, 28),
+            h('span', {}, h('span', {}, r.nom), h('span', { class: 'note' }, r.detail)),
+            r.etat && !r.detail?.startsWith(r.etat) && h('span', { class: 'liste-valeur' }, r.etat),
+          ),
+        ),
+      ),
+    ),
+  ];
+}
+
 function niveauEurope(p: Planche, mesure: Mesure, route: Route): Node[] {
   const { carte } = p;
   return [
     h('h2', { class: 'hors-ecran', tabindex: -1 }, t('navigation.fil_europe')),
     h('p', { class: 'chapeau' }, carte.chapeau),
     ...avertissement(p),
+    ...selection(mesure, route),
     h('h3', {}, t('panneau.a_retenir')),
     h('ul', { class: 'a-retenir' }, ...carte.a_retenir.map((point) => h('li', {}, point))),
     h('h3', {}, t('panneau.lecture')),
@@ -144,17 +212,21 @@ function niveauEurope(p: Planche, mesure: Mesure, route: Route): Node[] {
             'a',
             { href: ecrire(vers(route, { zone: z.id })) },
             h('span', {}, z.nom),
-            mesure.classes.length > 0 && h(
+            mesure.teinte && h(
               'span',
               { class: 'bandelette', 'aria-hidden': 'true' },
               ...ordonner(z.pays, p, mesure).map((iso) => echantillon(mesure.classe(p.lignes.get(iso)!), 14, 18)),
             ),
+            !mesure.teinte && mesure.points && p.elements && h('span', { class: 'note' }, mesure.compter(dansLaZone(p.elements.reperes, z.pays))),
           ),
         ),
       ),
     ),
   ];
 }
+
+const dansLaZone = (reperes: Repere[], isos: string[]): number =>
+  reperes.filter((r) => r.isos.some((iso) => isos.includes(iso))).length;
 
 function niveauZone(p: Planche, mesure: Mesure, route: Route): Node[] {
   const zone = zones.get(route.zone!)!;
@@ -164,7 +236,7 @@ function niveauZone(p: Planche, mesure: Mesure, route: Route): Node[] {
     ...avertissement(p),
     h(
       'ul',
-      { class: `liste-pays${mesure.categories ? ' liste-categories' : ''}` },
+      { class: `liste-pays${mesure.categories || mesure.enMots ? ' liste-categories' : ''}` },
       ...ordonner(zone.pays, p, mesure).map((iso) => {
         const ligne = p.lignes.get(iso)!;
         return h(
@@ -173,7 +245,7 @@ function niveauZone(p: Planche, mesure: Mesure, route: Route): Node[] {
           h(
             'a',
             { href: ecrire(vers(route, { pays: iso })) },
-            mesure.classes.length > 0 && echantillon(mesure.classe(ligne)),
+            mesure.teinte && echantillon(mesure.classe(ligne)),
             h('span', {}, h('span', {}, pays.get(iso)!.nom), h('span', { class: 'note' }, mesure.detail(ligne))),
             h('span', { class: 'liste-valeur' }, mesure.valeur(ligne)),
           ),
@@ -202,14 +274,14 @@ function niveauPays(p: Planche, mesure: Mesure, route: Route): Node[] {
   const ligne = p.lignes.get(fiche.iso)!;
   const classe = mesure.classe(ligne);
   // L'unité en toutes lettres est déjà dite par l'intitulé, à côté.
-  const grand = mesure.categories ? classe.libelle : valeur(ligne[mesure.principal], mesure.principal);
+  const grand = mesure.categories ? classe.libelle : mesure.enMots ? mesure.valeur(ligne) : valeur(ligne[mesure.principal], mesure.principal);
   // Sous le grand chiffre : sa précision, ou le nom de sa classe s'il dit autre chose.
   const precision = mesure.detail(ligne) ?? (classe.libelle === grand ? null : classe.libelle);
   const regions = p.regions.filter((r) => r.iso === fiche.iso);
   const poles = (p.poles ?? []).filter((r) => r.iso === fiche.iso);
   const rangee = (colonne: string, brut: string): HTMLElement[] => [
     h('dt', {}, t(`colonnes.${colonne}`)),
-    h('dd', {}, valeur(brut, colonne)),
+    h('dd', {}, ecrireCellule(p.carte, colonne, brut)),
   ];
   const ids = ligne.sources.split('|');
   return [
@@ -217,9 +289,9 @@ function niveauPays(p: Planche, mesure: Mesure, route: Route): Node[] {
     h(
       'div',
       { class: 'valeur-cle' },
-      mesure.classes.length > 0 && echantillon(classe, 30, 44),
-      h('strong', { class: /^\d/.test(grand) ? null : 'en-mots' }, grand),
-      !mesure.categories &&
+      mesure.teinte && echantillon(classe, 30, 44),
+      h('strong', { class: /^\d/.test(grand) && !mesure.enMots ? null : 'en-mots' }, grand),
+      !mesure.categories && !mesure.enMots &&
         h('span', {}, h('span', {}, t(`colonnes.${mesure.principal}`)), precision && h('span', { class: 'note' }, precision)),
     ),
     ...jauge(p, ligne),
@@ -231,6 +303,7 @@ function niveauPays(p: Planche, mesure: Mesure, route: Route): Node[] {
     ]),
     h('h3', {}, t('panneau.chiffres_cles')),
     h('dl', { class: 'chiffres' }, ...p.chiffres.flatMap((c) => rangee(c, ligne[c] ?? fiche[c]))),
+    ...(p.elements ? listeElements(p.elements, route) : []),
     ...focusRegional(regions, route),
     ...(poles.length ? [h('h3', {}, t('panneau.poles')), listePoles(poles, route)] : []),
     h('h3', {}, t('fiabilite.titre')),

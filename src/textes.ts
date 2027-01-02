@@ -42,9 +42,31 @@ const unite = (colonne: string): string | null =>
 /** Une cellule telle qu'on la montre : une absence s'écrit en toutes lettres. */
 export function valeur(v: string, colonne = ''): string {
   if (MENTIONS[v]) return t(MENTIONS[v]);
+  if (colonne === 'date') return dateLongue(v);
   if (!estNombre(v) || ANNEES.has(colonne)) return v;
   const u = unite(colonne);
   return u ? t(u, { nombre: nombre(v) }) : nombre(v);
+}
+
+/** « 1 cas recensé », « 9 cas recensés », « Aucun cas recensé ». */
+export function accorder(chemin: string, n: number): string {
+  const formes = chemin.split('.').reduce((noeud: unknown, cle) => (noeud as Record<string, unknown>)?.[cle], libelles) as object;
+  return t(`${chemin}.${n === 0 && 'zero' in formes ? 'zero' : n < 2 ? 'un' : 'plusieurs'}`, { nombre: nombre(n) });
+}
+
+export const majuscule = (v: string): string => v.charAt(0).toUpperCase() + v.slice(1);
+
+const mois = new Intl.DateTimeFormat('fr-FR', { month: 'long', timeZone: 'UTC' });
+/** 2023-10-01 devient 1er octobre 2023. */
+export function dateLongue(iso: string): string {
+  const jour = Number(iso.slice(8));
+  return `${jour === 1 ? '1er' : jour}\u00a0${mois.format(new Date(iso))} ${iso.slice(0, 4)}`;
+}
+
+/** L'intitulé d'une colonne. Deux fichiers peuvent donner deux sens au même nom. */
+export function intitule(colonne: string, fichier = ''): string {
+  const propres = (libelles.colonnes_propres as Record<string, Record<string, string>>)[fichier.replace(/\.csv$/, '')];
+  return propres?.[colonne] ?? t(`colonnes.${colonne}`);
 }
 
 /** Première phrase d'un texte, sans se faire piéger par les sigles ni les initiales. */

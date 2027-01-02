@@ -23,7 +23,8 @@
     "invite": "Choisis un pays ou une zone sur la carte.",
     "chiffres_cles": "Chiffres clés",
     "focus_regional": "Focus régional",
-    "poles": "Pôles d’emploi"
+    "poles": "Pôles d’emploi",
+    "dates_cles": "Dates clés"
   },
   "fiche_pays": {
     "ouvrir": "Ce pays en dix cartes",
@@ -36,7 +37,8 @@
     "titre": "Fiabilité",
     "bonne": "Fiabilité bonne : source officielle, ou plusieurs sources concordantes.",
     "moyenne": "Fiabilité moyenne : source unique ou secondaire, à confirmer.",
-    "sans objet": "Aucune donnée pour ce pays."
+    "sans objet": "Aucune donnée pour ce pays.",
+    "courte": "Fiabilité {niveau}"
   },
   "outils": {
     "voir_tableau": "Voir le tableau",
@@ -50,7 +52,10 @@
     "zoom_moins": "Dézoomer",
     "zoom_reset": "Recadrer",
     "fermer": "Fermer",
-    "geste_mobile": "Deux doigts pour déplacer ou agrandir la carte."
+    "geste_mobile": "Deux doigts pour déplacer ou agrandir la carte.",
+    "telecharger_csv_pays": "Télécharger les données par pays (CSV)",
+    "lecture": "Lancer la lecture",
+    "pause": "Mettre en pause"
   },
   "bascules": {
     "carte_02": [
@@ -81,7 +86,8 @@
     "leve": "Levé",
     "retrait": "Retrait par l’éditeur",
     "jamais": "Jamais interdit",
-    "en_preparation": "Carte en préparation"
+    "en_preparation": "Carte en préparation",
+    "leve_ou_jamais": "Levé ou jamais interdit"
   },
   "accessibilite": {
     "aller_au_contenu": "Aller au contenu",
@@ -114,7 +120,10 @@
     "taille_ca": "Chiffre d’affaires",
     "taille_emplois": "Emplois dans le pôle",
     "points_regions": "Région à part",
-    "seuil_plancher": "Le trait marque le plancher de {seuil}."
+    "seuil_plancher": "Le trait marque le plancher de {seuil}.",
+    "ville_imprecise": "Ville non précisée par la source",
+    "capitale": "Mouvement national, placé dans la capitale",
+    "annees_passees": "Années précédentes"
   },
   "bornes": {
     "moins_de": "moins de {max}",
@@ -126,7 +135,12 @@
     "meur": "{nombre} M€",
     "keur": "{nombre} k€",
     "keur_par_emploi": "{nombre} k€ par emploi",
-    "emplois": "{nombre} emplois"
+    "emplois": "{nombre} emplois",
+    "paire": "{nom} : {valeur}",
+    "depuis": "Depuis {annee}",
+    "leve_en": "Levé en {annee}",
+    "trajet": "{depart} vers {arrivee}",
+    "participants": "{nombre} participants"
   },
   "colonnes": {
     "pays": "Pays",
@@ -154,7 +168,40 @@
     "langue": "Langue",
     "jeux": "Jeux dans cette langue",
     "part_pct": "Part des jeux Steam",
-    "estimation_traductions_choisies": "Jeux au-dessus du plancher (estimation)"
+    "estimation_traductions_choisies": "Jeux au-dessus du plancher (estimation)",
+    "studios_suivis": "Entreprises suivies",
+    "dont_controle_hors_europe": "Dont contrôle hors d’Europe",
+    "studio": "Entreprise",
+    "proprietaire": "Propriétaire",
+    "origine_libelle": "Origine du propriétaire",
+    "relation": "Lien",
+    "depuis": "Depuis",
+    "note": "À savoir",
+    "role": "Rôle",
+    "mouvements_arrivee": "Arrivées",
+    "mouvements_depart": "Départs",
+    "entreprise": "Entreprise",
+    "ville_depart": "Départ",
+    "ville_arrivee": "Arrivée",
+    "type": "Type",
+    "effectif": "Effectif",
+    "part_deja_partis_pct": "Destination des personnes déjà parties",
+    "part_sur_le_depart_pct": "Destination des personnes sur le départ",
+    "cas_recenses": "Cas recensés",
+    "dont_en_vigueur": "Dont en vigueur",
+    "motif_principal": "Motif principal",
+    "jeu": "Jeu",
+    "fin": "Fin",
+    "motif": "Motif",
+    "statut": "Statut",
+    "decideur": "Décision",
+    "actions_recensees": "Actions recensées",
+    "dont_greves": "Dont grèves",
+    "suppressions_de_postes_recensees_depuis_2022": "Suppressions de postes recensées depuis 2022",
+    "titre": "Événement",
+    "date": "Date",
+    "position": "Position sur la carte",
+    "participants": "Participants"
   },
   "export": {
     "sources": "Sources : {liste}"
@@ -166,5 +213,60 @@
     "frontieres": "À propos des frontières",
     "credit_fond": "Fond de carte : Natural Earth, domaine public",
     "credit_syndicats": "Mobilisations : Game Worker Solidarity, base libre"
+  },
+  "filtres": {
+    "tous": "Tous",
+    "toutes": "Toutes",
+    "option": "{nom} ({nombre})",
+    "decennie": "Décennie",
+    "annees": "Années {annee}",
+    "annee": "Année",
+    "aucun": "Aucun élément ne correspond à ces filtres."
+  },
+  "tableau": {
+    "par_pays": "Par pays"
+  },
+  "comptes": {
+    "entreprises": {
+      "zero": "Aucune entreprise suivie",
+      "un": "{nombre} entreprise suivie",
+      "plusieurs": "{nombre} entreprises suivies"
+    },
+    "cas": {
+      "zero": "Aucun cas recensé",
+      "un": "{nombre} cas recensé",
+      "plusieurs": "{nombre} cas recensés"
+    },
+    "mouvements": {
+      "un": "{nombre} mouvement",
+      "plusieurs": "{nombre} mouvements"
+    },
+    "arrivees": {
+      "un": "{nombre} arrivée",
+      "plusieurs": "{nombre} arrivées"
+    },
+    "departs": {
+      "un": "{nombre} départ",
+      "plusieurs": "{nombre} départs"
+    },
+    "dates": {
+      "zero": "Aucune date recensée",
+      "un": "{nombre} date clé",
+      "plusieurs": "{nombre} dates clés"
+    }
+  },
+  "colonnes_propres": {
+    "carte-03-studios": {
+      "ville": "Ville"
+    },
+    "carte-04-mouvements": {
+      "annee": "Année"
+    },
+    "carte-07-cas": {
+      "annee": "Année"
+    },
+    "carte-09-mobilisations": {
+      "ville": "Ville"
+    }
   }
 }

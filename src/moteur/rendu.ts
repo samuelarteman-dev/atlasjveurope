@@ -6,8 +6,10 @@ import { geoAzimuthalEqualArea, geoGraticule10, geoPath, type GeoProjection } fr
 import type { MultiPoint, Position } from 'geojson';
 import { s } from '../dom.ts';
 import { contourDe, listePays, pays, territoires, traits, type ClasseLegende } from '../donnees.ts';
-import type { Repere } from '../planches.ts';
+import type { Repere } from '../modele.ts';
+import { controle, courber } from './courber.ts';
 import { ecarter } from './ecarter.ts';
+import { encombrement, fleche, marqueur, pointe } from './formes.ts';
 import { BLANC, ENCRE, jeuDeMotifs, mettreAEchelle, surFond, trame } from './motifs.ts';
 
 const MER = '#DCEBF5';
@@ -72,6 +74,8 @@ export interface Transformation {
 }
 
 export interface Habillage {
+  /** Faux : les pays restent blancs et la carte parle par ses points ou ses flèches. */
+  teinte: boolean;
   classe(iso: string): ClasseLegende;
   etiquette(iso: string): string | null;
   /** Vrai si le pays passe au second plan. */
@@ -81,6 +85,14 @@ export interface Habillage {
   part?(iso: string): number | null;
   points?: Repere[];
   pointAttenue?(point: Repere): boolean;
+  /** Opacité d'un point atténué. */
+  pointPale?: number;
+  /** Vrai si le point n'est pas encore là : sur le curseur des années, il est à venir. */
+  pointCache?(point: Repere): boolean;
+  /** Vrai si les points prennent leur nom sur la carte. */
+  nommes?: boolean;
+  /** Les points d'un pays se rangent en grille sur lui. */
+  grille?: boolean;
   pointChoisi?: string | null;
   /** Pays entourés d'un liseré. */
   lisere?: ReadonlySet<string>;
@@ -95,6 +107,17 @@ interface Anneaux {
   pas: number;
   /** Par bande, les segments à la suite : x1, y1, x2, y2. */
   bandes: number[][];
+}
+/** Un nom à écrire contre un point, un groupe de points ou une ville. */
+interface Nomme {
+  nom: string;
+  /** Écrit sous le nom quand il y a la place. */
+  chiffre: string | null;
+  cx: number;
+  cy: number;
+  r: number;
+  /** Au bord du cadre : le nom se met dessus ou dessous, décalé pour tenir. */
+  auBord?: boolean;
 }
 interface Formes {
   trace: string;
@@ -182,6 +205,7 @@ export class Rendu {
   private readonly lisere = s('path', { fill: 'none', stroke: ENCRE, 'stroke-linejoin': 'round', 'pointer-events': 'none' });
   private readonly contours = s('g', { class: 'contours', 'pointer-events': 'none' });
   private readonly calqueCercles = s('g', { class: 'cercles' });
+  private readonly calqueFlux = s('g', { class: 'les-flux' });
   private readonly calquePoints = s('g', { class: 'points' });
   private readonly calquePastilles = s('g', { class: 'pastilles' });
   private readonly calqueEtiquettes = s('g', { class: 'etiquettes', 'pointer-events': 'none' });
@@ -192,6 +216,12 @@ export class Rendu {
   private ordre: string[] = [];
   /** Les cercles proportionnels affichés, au repère de l'écran. */
   private readonly cercles = new Map<string, { cx: number; cy: number; r: number }>();
+  /** La grille de pictogrammes de chaque pays : centre, demi-largeur, demi-hauteur. */
+  private readonly blocs = new Map<string, { cx: number; cy: number; l: number; h: number }>();
+  /** L'écartement des points ne dépend que du zoom : se déplacer ne le recalcule pas. */
+  private ecarts: { cle: string; places: [number, number][] } = { cle: '', places: [] };
+  /** La courbure des flèches, calculée une fois pour une taille de carte. */
+  private courbures: { cle: string; valeurs: number[] } = { cle: '', valeurs: [] };
   private chemin: (trait: Parameters<ReturnType<typeof geoPath>>[0]) => string | null = () => null;
   private options!: Options;
   private habillage: Habillage | null = null;
@@ -226,6 +256,7 @@ export class Rendu {
       this.monde,
       this.calqueCercles,
       this.calquePastilles,
+      this.calqueFlux,
       this.calquePoints,
       this.calqueEtiquettes,
     );
@@ -276,14 +307,16 @@ export class Rendu {
 
   habiller(habillage: Habillage): void {
     this.habillage = habillage;
+    this.ecarts.cle = '';
     for (const [iso, groupe] of this.groupes) {
       const classe = habillage.classe(iso);
       const [aplat, motif] = groupe.querySelectorAll<SVGPathElement>('.teinte path');
-      aplat.style.fill = classe.couleur;
+      const attenue = habillage.attenue(iso);
+      aplat.style.fill = attenue && !habillage.teinte ? CONTEXTE : classe.couleur;
       const remplissage = trame(classe, `${this.id}-monde`);
       if (remplissage) motif.style.fill = remplissage;
       motif.style.opacity = remplissage ? '1' : '0';
-      groupe.querySelector<SVGGElement>('.teinte')!.style.opacity = habillage.attenue(iso) ? '0.16' : '1';
+      groupe.querySelector<SVGGElement>('.teinte')!.style.opacity = attenue && habillage.teinte ? '0.16' : '1';
     }
     this.entourer('selection', habillage.selection);
     this.lisere.setAttribute('d', habillage.lisere ? (this.chemin(contourDe(habillage.lisere)) ?? '') : '');
@@ -331,14 +364,16 @@ export class Rendu {
     const posees: Boite[] = [];
     this.poserCercles(posees);
     this.poserPastilles(posees);
-    const points = this.poserPoints(posees);
+    const villes = this.poserFlux(posees);
+    const points = this.habillage.grille ? this.rangerPoints(posees) : this.poserPoints(posees);
     const pays: SVGElement[] = [];
     const reperes: SVGElement[] = [];
     // Quand la carte parle de villes, leurs noms passent avant ceux des pays.
-    const villesDabord = points.some((p) => p.point.part !== null);
-    if (villesDabord) this.nommerPoints(points, posees, reperes);
+    const villesDabord = villes.length > 0 || !!this.habillage.points?.some((p) => p.part !== null);
+    const noms = [...villes, ...points];
+    if (villesDabord) this.nommerPoints(noms, posees, reperes);
     this.poserEtiquettes(posees, pays);
-    if (!villesDabord) this.nommerPoints(points, posees, reperes);
+    if (!villesDabord) this.nommerPoints(noms, posees, reperes);
     this.calqueEtiquettes.replaceChildren(...pays, ...reperes);
   }
 
@@ -379,74 +414,229 @@ export class Rendu {
     this.calqueCercles.replaceChildren(...elements);
   }
 
-  /** Régions et pôles. Ils s'écartent les uns des autres, et un trait fin les relie à leur vraie place. */
-  private poserPoints(posees: Boite[]): { point: Repere; cx: number; cy: number; r: number }[] {
+  /** Régions, pôles, entreprises, dates. Ils s'écartent les uns des autres, et un trait fin les relie à leur vraie place. */
+  private poserPoints(posees: Boite[]): Nomme[] {
     const { largeur, hauteur, petitEcran, echelle: e } = this.options;
     const h = this.habillage!;
     const { k, x, y } = this.transformation;
     const maximum = rayonMaximal(largeur, hauteur) * 0.8;
-    const points = (h.points ?? []).map((point) => {
+    const visibles = (h.points ?? []).filter((p) => !p.trajet);
+    const nombreux = visibles.length > 30;
+    const fixe = (petitEcran ? (nombreux ? 4.8 : 7) : nombreux ? 7.4 : 8) * e;
+    const points = visibles.map((point) => {
       const [px, py] = this.projeter(point.lon, point.lat);
-      return { point, px: px * k + x, py: py * k + y, r: point.part === null ? (petitEcran ? 7 : 8) * e : maximum * Math.sqrt(point.part) };
+      const r = point.part === null ? fixe : maximum * Math.sqrt(point.part);
+      return { point, px: px * k + x, py: py * k + y, r, large: point.part === null ? encombrement(point.marqueur, r) : r };
     });
-    const pastilles = [...this.calquePastilles.querySelectorAll('.bord')].map((c) => ({
-      x: Number(c.getAttribute('cx')),
-      y: Number(c.getAttribute('cy')),
-      r: this.options.rayon,
-      fixe: true,
-    }));
-    const places = ecarter([...points.map(({ px, py, r }) => ({ x: px, y: py, r })), ...pastilles], 1.5 * e);
+    // Plusieurs points dans une ville : elle garde sa place au milieu, et les points se rangent autour.
+    const lieux = new Map<string, { x: number; y: number; n: number }>();
+    for (const { point, px, py } of points) {
+      const cle = `${point.lon},${point.lat}`;
+      const lieu = lieux.get(cle) ?? { x: px, y: py, n: 0 };
+      lieu.n++;
+      lieux.set(cle, lieu);
+    }
+    const villes = [...lieux.values()].filter((v) => v.n > 1).map((v) => ({ x: v.x, y: v.y, r: 2 * e, fixe: true }));
+    // Une pastille blanche n'est qu'un bout de pays : un point peut s'y poser.
+    const pastilles = !h.teinte
+      ? []
+      : [...this.calquePastilles.querySelectorAll('.bord')].map((c) => ({
+          x: Number(c.getAttribute('cx')),
+          y: Number(c.getAttribute('cy')),
+          r: this.options.rayon,
+          fixe: true,
+        }));
+    const cle = String(k);
+    if (this.ecarts.cle !== cle) {
+      const places = ecarter([...points.map(({ px, py, large }) => ({ x: px, y: py, r: large })), ...pastilles, ...villes], (nombreux ? 1 : 1.5) * e);
+      this.ecarts = { cle, places: points.map(({ px, py }, i) => [places[i][0] - px, places[i][1] - py]) };
+    }
     const traits: SVGElement[] = [];
     const elements: SVGGElement[] = [];
-    const poses = points.map(({ point, px, py, r }, i) => {
-      const [cx, cy] = places[i];
-      const opacity = h.pointAttenue?.(point) ? 0.16 : 1;
+    const groupes = new Map<string, Nomme[]>();
+    points.forEach(({ point, px, py, r, large }, i) => {
+      if (h.pointCache?.(point)) return;
+      const [cx, cy] = [px + this.ecarts.places[i][0], py + this.ecarts.places[i][1]];
+      const attenue = h.pointAttenue?.(point);
+      const opacity = attenue ? (h.pointPale ?? 0.16) : 1;
       const choisi = h.pointChoisi === point.id;
       if (Math.hypot(cx - px, cy - py) > 3 * e)
         traits.push(
           s('path', { d: `M${px} ${py}L${cx} ${cy}`, stroke: ENCRE, 'stroke-width': 1.2 * e, opacity }),
           s('circle', { cx: px, cy: py, r: 2.2 * e, fill: ENCRE, opacity }),
         );
-      const motif = point.classe && trame(point.classe, `${this.id}-fixe`);
       elements.push(
         s(
           'g',
           { class: 'point', 'data-iso': point.iso, 'data-repere': point.id, 'aria-hidden': 'true', opacity },
-          // La zone sensible déborde du point : 24 px au moins.
-          s('circle', { cx, cy, r: Math.max(r, 12 * e), fill: 'transparent' }),
-          s('circle', { cx, cy, r: r + 1.4 * e, fill: BLANC }),
-          s('circle', { cx, cy, r, fill: point.classe?.couleur ?? ENCRE, 'fill-opacity': point.classe ? 1 : 0.84 }),
-          motif && s('circle', { cx, cy, r, fill: motif }),
-          s('circle', { class: 'bord', cx, cy, r, fill: 'none', stroke: ENCRE, 'stroke-width': (choisi ? 4 : 1.6) * e }),
+          // La zone sensible déborde du point : 24 px au moins, sauf dans une foule.
+          s('circle', { cx, cy, r: nombreux ? Math.max(large, 9 * e) : Math.max(r, 12 * e), fill: 'transparent' }),
+          ...(point.part === null
+            ? marqueur(point.marqueur, cx, cy, r, e, `${this.id}-fixe`, choisi)
+            : [
+                s('circle', { cx, cy, r: r + 1.4 * e, fill: BLANC }),
+                s('circle', { cx, cy, r, fill: ENCRE, 'fill-opacity': 0.84 }),
+                s('circle', { class: 'bord', cx, cy, r, fill: 'none', stroke: ENCRE, 'stroke-width': (choisi ? 4 : 1.6) * e }),
+              ]),
         ),
       );
-      posees.push([cx - r, cy - r, cx + r, cy + r]);
-      return { point, cx, cy, r };
+      posees.push([cx - large, cy - large, cx + large, cy + large]);
+      if (attenue || !point.etiquette || h.nommes === false) return;
+      const chiffre = point.part === null ? point.valeur : /^[\d\u202f]+/.exec(point.valeur)![0];
+      const ici = `${point.etiquette}|${point.lon},${point.lat}`;
+      groupes.set(ici, [...(groupes.get(ici) ?? []), { nom: point.etiquette, chiffre: nombreux ? null : chiffre, cx, cy, r: nombreux ? large : r }]);
     });
     this.calquePoints.replaceChildren(...traits, ...elements);
-    return poses;
+    // Dix dates à Paris ne font qu'un nom, contre le groupe entier.
+    return [...groupes.values()].map((g) => {
+      if (g.length === 1) return g[0];
+      const [cx, cy] = [g.reduce((t, p) => t + p.cx, 0) / g.length, g.reduce((t, p) => t + p.cy, 0) / g.length];
+      return { ...g[0], cx, cy, r: Math.max(...g.map((p) => Math.hypot(p.cx - cx, p.cy - cy) + p.r)) };
+    });
+  }
+
+  /** Les cas d'un pays, rangés en petite grille sur son point d'étiquette. */
+  private rangerPoints(posees: Boite[]): Nomme[] {
+    const { petitEcran, echelle: e } = this.options;
+    const h = this.habillage!;
+    const r = (petitEcran ? 5 : 8) * e;
+    const pas = r * (petitEcran ? 2.7 : 2.9);
+    const elements: SVGGElement[] = [];
+    this.blocs.clear();
+    for (const iso of new Set(h.points?.map((p) => p.iso))) {
+      const points = h.points!.filter((p) => p.iso === iso);
+      const colonnes = Math.ceil(Math.sqrt(points.length));
+      const rangs = Math.ceil(points.length / colonnes);
+      const [cx, cy] = this.position(iso);
+      // Un drapeau dépasse en haut de sa forme : les rangs s'écartent pour lui faire de la place.
+      const aDrapeau = (p: Repere): boolean => p.marqueur.marque === 'drapeau';
+      const ecart = pas * (points.some(aDrapeau) ? 1.28 : 1);
+      points.forEach((point, i) => {
+        const rang = Math.floor(i / colonnes);
+        const dansLeRang = Math.min(colonnes, points.length - rang * colonnes);
+        const [px, py] = [cx + ((i % colonnes) - (dansLeRang - 1) / 2) * pas, cy + (rang - (rangs - 1) / 2) * ecart];
+        elements.push(
+          s(
+            'g',
+            { class: 'point', 'data-iso': iso, 'data-repere': point.id, 'aria-hidden': 'true', opacity: h.pointAttenue?.(point) ? 0.16 : 1 },
+            s('rect', { x: px - pas / 2, y: py - pas / 2, width: pas, height: pas, fill: 'transparent' }),
+            ...marqueur(point.marqueur, px, py, r, e, `${this.id}-fixe`, h.pointChoisi === point.id),
+          ),
+        );
+      });
+      const bloc = { cx, cy, l: ((colonnes - 1) * pas) / 2 + r * 1.3, h: ((rangs - 1) * ecart) / 2 + r * (points.slice(0, colonnes).some(aDrapeau) ? 2.4 : 1.3) };
+      this.blocs.set(iso, bloc);
+      posees.push([cx - bloc.l, cy - bloc.h, cx + bloc.l, cy + bloc.h]);
+    }
+    this.calquePoints.replaceChildren(...elements);
+    return [];
+  }
+
+  /** Une flèche courbe par déplacement. Rend les villes à nommer. */
+  private poserFlux(posees: Boite[]): Nomme[] {
+    const { largeur, hauteur, petitEcran, echelle: e } = this.options;
+    const h = this.habillage!;
+    const { k, x, y } = this.transformation;
+    const flux = (h.points ?? []).filter((p) => p.trajet);
+    const ecran = (lieu: { lon: number; lat: number }): [number, number] => {
+      const [px, py] = this.projeter(lieu.lon, lieu.lat);
+      return [px * k + x, py * k + y];
+    };
+    const elements: SVGGElement[] = [];
+    const villes = new Map<string, Nomme & { attenue: boolean }>();
+    const taille = (petitEcran ? 7.5 : 10) * e;
+    /** Une flèche hors cadre vise la vraie ville et s'arrête au bord. */
+    const auBord = ([x0, y0]: [number, number], [x1, y1]: [number, number]): [number, number] => {
+      const bord = 12 * e;
+      const limites = [(largeur - bord - x0) / (x1 - x0), (bord - x0) / (x1 - x0), (hauteur - bord - y0) / (y1 - y0), (bord - y0) / (y1 - y0)];
+      const part = Math.min(1, ...limites.filter((f) => f > 0));
+      return [x0 + (x1 - x0) * part, y0 + (y1 - y0) * part];
+    };
+    const cle = `${largeur}x${hauteur}:${flux.length}`;
+    if (flux.length && this.courbures.cle !== cle) {
+      const arcs = flux.map(({ trajet }) => {
+        const [depart, arrivee] = [trajet!.depart, trajet!.arrivee].map((l) => this.projeter(l.lon, l.lat));
+        return { depart, arrivee: trajet!.horsCadre ? auBord(depart, arrivee) : arrivee, sort: trajet!.horsCadre };
+      });
+      // Calculé à l'échelle de l'écran : l'image exportée a donc les mêmes courbes.
+      const reduire = ([a, b]: [number, number]): [number, number] => [a / e, b / e];
+      this.courbures = {
+        cle,
+        valeurs: courber(arcs.map((a) => ({ ...a, depart: reduire(a.depart), arrivee: reduire(a.arrivee) })), largeur / e, hauteur / e),
+      };
+    }
+    flux.forEach((point, i) => {
+      const { depart, arrivee, horsCadre, pointille, imprecis } = point.trajet!;
+      const [x0, y0] = ecran(depart);
+      const [x1, y1] = horsCadre ? auBord([x0, y0], ecran(arrivee)) : ecran(arrivee);
+      const attenue = !!h.pointAttenue?.(point);
+      const d = Math.hypot(x1 - x0, y1 - y0) || 1;
+      const [mx, my] = controle([x0, y0], [x1, y1], this.courbures.valeurs[i]);
+      const angle = Math.atan2(y1 - my, x1 - mx);
+      const recul = horsCadre ? 0 : 5 * e;
+      const [tx, ty] = [x1 - Math.cos(angle) * recul, y1 - Math.sin(angle) * recul];
+      const [fx, fy] = [tx - Math.cos(angle) * taille * 0.9, ty - Math.sin(angle) * taille * 0.9];
+      const depuis = Math.min(1, (5 * e) / d);
+      const trace = `M${(x0 + (mx - x0) * depuis).toFixed(1)} ${(y0 + (my - y0) * depuis).toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${fx.toFixed(1)} ${fy.toFixed(1)}`;
+      const choisi = h.pointChoisi === point.id;
+      elements.push(
+        s(
+          'g',
+          {
+            class: `flux${choisi ? ' choisi' : ''}`,
+            'data-iso': point.iso,
+            'data-repere': point.id,
+            'data-groupe': point.choix!,
+            'aria-hidden': 'true',
+            opacity: attenue ? 0.12 : 1,
+          },
+          ...fleche(trace, pointe(tx, ty, angle, taille), point.marqueur.classe!.couleur, { pointille, evidee: imprecis }, petitEcran ? e * 0.8 : e),
+          s('path', { class: 'prise', d: trace, fill: 'none', stroke: 'transparent', 'stroke-width': 12 * e }),
+        ),
+      );
+      posees.push([tx - 5 * e, ty - 5 * e, tx + 5 * e, ty + 5 * e]);
+      for (const [lieu, cx, cy, sort] of [[depart, x0, y0, false], [arrivee, x1, y1, horsCadre]] as const) {
+        // Chaque sortie porte le nom de sa destination, même si deux flèches vont au même endroit.
+        const ici = sort ? point.id : lieu.nom;
+        const deja = villes.get(ici);
+        villes.set(ici, { nom: lieu.nom, chiffre: null, cx, cy, r: (sort ? 5 : 3.2) * e, auBord: sort, attenue: attenue && (deja?.attenue ?? true) });
+      }
+    });
+    // Les flèches estompées dessous, les autres dessus.
+    elements.sort((a, b) => Number(a.getAttribute('opacity')) - Number(b.getAttribute('opacity')));
+    const points = [...villes.values()].filter((v) => !v.auBord);
+    this.calqueFlux.replaceChildren(
+      ...elements,
+      ...points.map(({ cx, cy, r, attenue }) =>
+        s('circle', { class: 'ville', cx, cy, r, fill: ENCRE, stroke: BLANC, 'stroke-width': 1.4 * e, opacity: attenue ? 0.16 : 1 }),
+      ),
+    );
+    for (const { cx, cy, r } of points) posees.push([cx - r, cy - r, cx + r, cy + r]);
+    return [...villes.values()].filter((v) => !v.attenue);
+  }
+
+  /** Au survol d'une flèche, toutes celles de la même entreprise ressortent. */
+  mettreEnValeur(groupe: string | null): void {
+    this.calqueFlux.classList.toggle('survole', !!groupe);
+    for (const g of this.calqueFlux.querySelectorAll<SVGGElement>('.flux')) g.classList.toggle('vif', g.dataset.groupe === groupe);
   }
 
   /** Le nom se colle à son point, à droite si possible. Il peut passer sur un voisin, jamais sur un autre texte. */
-  private nommerPoints(
-    points: { point: Repere; cx: number; cy: number; r: number }[],
-    posees: Boite[],
-    elements: SVGElement[],
-  ): void {
+  private nommerPoints(noms: Nomme[], posees: Boite[], elements: SVGElement[]): void {
     const { largeur, hauteur, corps: grand, echelle: e } = this.options;
     const corps = grand - 2 * e;
     const classe = { couleur: BLANC, motif: '' } as ClasseLegende;
-    const sansPlace: typeof points = [];
-    for (const repere of points) {
-      const { point, cx, cy, r } = repere;
-      if (this.habillage!.pointAttenue?.(point)) continue;
-      const chiffre = point.part === null ? point.valeur : /^[\d\u202f]+/.exec(point.valeur)![0];
+    const sansPlace: Nomme[] = [];
+    for (const repere of noms) {
+      const { nom, chiffre, cx, cy, r, auBord } = repere;
+      if (cx < 0 || cy < 0 || cx > largeur || cy > hauteur) continue;
       let place: Place | null = null;
-      for (const lignes of [[point.nom, chiffre], [point.nom]]) {
+      for (const lignes of chiffre ? [[nom, chiffre], [nom]] : [[nom]]) {
         const l = Math.max(...lignes.map((texte) => largeurTexte(texte, corps, false)));
         const ht = lignes.length * corps * INTERLIGNE;
         const d = r + 4 * e;
-        for (const [x, y] of [
+        const serre = Math.min(Math.max(cx, l / 2 + 8 * e), largeur - l / 2 - 8 * e);
+        for (const [x, y] of auBord ? [[serre, cy - d - ht / 2], [serre, cy + d + ht / 2]] : [
           [cx + d + l / 2, cy],
           [cx - d - l / 2, cy],
           [cx, cy + d + ht / 2],
@@ -468,8 +658,10 @@ export class Rendu {
       posees.push(place.boite);
       elements.push(this.ecrireEtiquette(classe, place));
     }
-    for (const { point, cx, cy, r } of sansPlace) {
-      const loin = this.auLoin(point.nom, corps, false, cx, cy, r, posees);
+    // Au-delà de trente noms, les traits de rappel feraient une toile d'araignée : le zoom dégage la place.
+    if (noms.length > 30) return;
+    for (const { nom, cx, cy, r } of sansPlace) {
+      const loin = this.auLoin(nom, corps, false, cx, cy, r, posees);
       if (!loin) continue;
       const { place, trait } = loin;
       posees.push(place.boite);
@@ -529,19 +721,24 @@ export class Rendu {
   }
 
   private poserPastilles(posees: Boite[]): void {
-    const { rayon, petitEcran, echelle } = this.options;
+    const { largeur, hauteur, rayon, petitEcran, echelle } = this.options;
     const h = this.habillage!;
     const { k } = this.transformation;
     const elements: SVGGElement[] = [];
-    // Sur la carte des pôles, un cercle vaut des emplois : une pastille vide se lirait « aucun emploi ».
-    const pastilles = h.points?.some((p) => p.part !== null) ? [] : Object.entries(PASTILLES);
+    // Sur une carte blanche, un bord d'encre se lirait comme un point vide : la pastille n'est qu'un bout de terre agrandi.
+    const pastilles = Object.entries(PASTILLES);
     for (const [iso, decalages] of pastilles) {
       if (Math.sqrt(this.formes.get(iso)!.aire) * k >= TAILLE_PASTILLE * echelle) continue;
       // Un grand cercle proportionnel se clique aussi bien qu'une pastille.
       if ((this.cercles.get(iso)?.r ?? 0) >= rayon) continue;
       const [px, py] = this.position(iso);
       const [dx, dy] = decalages[petitEcran ? 1 : 0];
-      const [cx, cy] = [px + dx * echelle, py + dy * echelle];
+      // Carte basse : Malte rentre dans le cadre. Même décalage à tous les zooms, comme pour les cercles.
+      const [ax, ay] = this.formes.get(iso)!.ancre;
+      const bord = rayon + 4 * echelle;
+      const dans = (v: number, max: number): number => Math.min(Math.max(v, bord), max - bord);
+      const cx = px - ax + dans(ax + dx * echelle, largeur);
+      const cy = py - ay + dans(ay + dy * echelle, hauteur);
       const distance = Math.hypot(cx - px, cy - py);
       const classe = h.classe(iso);
       const motif = trame(classe, `${this.id}-fixe`);
@@ -552,15 +749,15 @@ export class Rendu {
           class: `pastille${choisi ? ' pastille-selection' : ''}`,
           'data-iso': iso,
           'aria-hidden': 'true',
-          opacity: h.attenue(iso) ? 0.4 : 1,
+          opacity: h.attenue(iso) && h.teinte ? 0.4 : 1,
         },
         distance > rayon && s('path', { d: `M${px} ${py}L${cx} ${cy}`, stroke: ENCRE, 'stroke-width': 1.5 * echelle }),
         distance > rayon && s('circle', { cx: px, cy: py, r: 2.5 * echelle, fill: ENCRE }),
         s('circle', { cx, cy, r: rayon, fill: BLANC }),
         s(
           'g',
-          { opacity: h.attenue(iso) ? 0.16 : 1 },
-          s('circle', { cx, cy, r: rayon, fill: classe.couleur }),
+          { opacity: h.attenue(iso) && h.teinte ? 0.16 : 1 },
+          s('circle', { cx, cy, r: rayon, fill: h.teinte ? classe.couleur : h.attenue(iso) ? CONTEXTE : BLANC }),
           motif && s('circle', { cx, cy, r: rayon, fill: motif }),
         ),
         s('circle', {
@@ -570,7 +767,8 @@ export class Rendu {
           r: rayon,
           fill: 'none',
           stroke: ENCRE,
-          'stroke-width': (choisi ? 4 : h.lisere?.has(iso) ? 3 : 1.5) * echelle,
+          'stroke-width': (choisi ? 4 : h.lisere?.has(iso) ? 3 : h.teinte ? 1.5 : 1) * echelle,
+          ...(h.teinte || choisi ? {} : { 'stroke-opacity': 0.5 }),
         }),
       );
       posees.push([cx - rayon, cy - rayon, cx + rayon, cy + rayon]);
@@ -620,6 +818,8 @@ export class Rendu {
     const coupures = couper(nom);
     const pastille = this.calquePastilles.querySelector(`[data-iso="${iso}"] .bord`);
     const cercle = this.cercles.get(iso);
+    const bloc = this.habillage!.grille ? this.blocs.get(iso) : undefined;
+    const accroche = cercle ? { ...cercle, l: cercle.r, h: cercle.r } : bloc;
     const [ax, ay] = this.position(iso);
     const noms = coupures ? [[nom], coupures] : [[nom]];
     const variantes = [
@@ -650,13 +850,13 @@ export class Rendu {
         const l = Math.max(...lignes.map((t, i) => largeurTexte(t, corps, !(chiffre && i === lignes.length - 1))));
         const ht = lignes.length * corps * INTERLIGNE;
         const r = rayon + 5 * e;
-        const essais = cercle
+        const essais = accroche
           ? [
-              [0, cercle.r + ht / 2],
-              [0, -cercle.r - ht / 2],
-              [cercle.r + l / 2, 0],
-              [-cercle.r - l / 2, 0],
-            ].map(([dx, dy]) => [cercle.cx + dx + Math.sign(dx) * 4 * e, cercle.cy + dy + Math.sign(dy) * 4 * e])
+              [0, accroche.h + ht / 2],
+              [0, -accroche.h - ht / 2],
+              [accroche.l + l / 2, 0],
+              [-accroche.l - l / 2, 0],
+            ].map(([dx, dy]) => [accroche.cx + dx + Math.sign(dx) * 4 * e, accroche.cy + dy + Math.sign(dy) * (bloc ? 2 : 4) * e])
           : pastille
           ? [
               [r + l / 2, 0],
@@ -671,7 +871,7 @@ export class Rendu {
           if (boite[0] < 3 || boite[1] < 3 || boite[2] > largeur - 3 || boite[3] > hauteur - 3) continue;
           if (posees.some((b) => seCroisent(b, boite))) continue;
           // Un nom accroché à un cercle peut flotter en mer.
-          const part = this.partChezSoi(iso, boite, pastille || cercle ? 0 : mini, pastille ? 0 : debord);
+          const part = this.partChezSoi(iso, boite, pastille || accroche ? 0 : mini, pastille ? 0 : debord);
           if (part !== null) return { cx, cy, corps, lignes, chiffre, boite, part };
         }
       }
@@ -686,6 +886,8 @@ export class Rendu {
       essayer(petit, 0.75, AUTOUR, DEBORD) ??
       essayer(corps, 0.45, AUTOUR) ??
       essayer(petit, 0.1, AU_LARGE) ??
+      // Une grille de cas sans nom de pays ne dirait rien.
+      (bloc ? essayer(petit, 0, AUTOUR, PARTOUT) : null) ??
       // Le pays choisi garde toujours son nom : juste à côté, pour ne pas cacher sa couleur, ou dessus faute de place.
       (iso === this.habillage!.selection
         ? (essayer(petit, 0, LISIERE, PARTOUT) ?? essayer(petit, 0.1, AUTOUR, PARTOUT))

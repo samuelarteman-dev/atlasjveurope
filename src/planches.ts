@@ -1,123 +1,27 @@
 /**
  * Une planche = une configuration. Le moteur, le panneau, la légende, le tableau
- * et l'export lisent cette configuration et rien d'autre.
+ * et l'export lisent cette configuration et rien d'autre. Son vocabulaire est dans modele.ts.
  */
-import { cartes, csv, pays, type Carte, type ClasseLegende } from './donnees.ts';
-import type { Ligne } from './csv.ts';
-import { bascules, estNombre, lireNombre, nombre, sansAccents, t, valeur } from './textes.ts';
-
-/** Un point posé sur la carte : une région, un pôle urbain. */
-export interface Repere {
-  id: string;
-  iso: string;
-  nom: string;
-  lon: number;
-  lat: number;
-  valeur: string;
-  /** Deuxième ligne de l'infobulle. */
-  detail: string | null;
-  explication: string | null;
-  source: string;
-  classe: ClasseLegende | null;
-  /** Grandeur montrée par la surface du cercle, rapportée au maximum. Sans elle, le point a une taille fixe. */
-  part: number | null;
-}
-
-/** Cercles proportionnels : la surface, et non le rayon, suit la valeur. */
-export interface Taille {
-  titre: string;
-  part(ligne: Ligne): number | null;
-  /** Trois cercles témoins pour la légende. */
-  temoins: { part: number; libelle: string }[];
-}
-
-export interface Mesure {
-  /** Colonne du CSV qui donne la couleur. */
-  champ: string;
-  /** Colonne mise en avant et qui ordonne les listes. C'est le plus souvent la même. */
-  principal: string;
-  libelle: string;
-  categories: boolean;
-  /** Vide quand la vue ne colore pas les pays. */
-  classes: ClasseLegende[];
-  classe(ligne: Ligne): ClasseLegende;
-  valeur(ligne: Ligne): string;
-  detail(ligne: Ligne): string | null;
-  /** Valeur courte, écrite sous le nom du pays. Nulle si le pays n'a pas de chiffre. */
-  etiquette(ligne: Ligne): string | null;
-  taille?: Taille;
-  points?: Repere[];
-  /** Un tableau d'autre chose que de pays : ici, de pôles. */
-  tableau?: { fichier: string; colonnes: string[] };
-}
-
-export interface Planche {
-  carte: Carte;
-  lignes: Map<string, Ligne>;
-  mesures: Mesure[];
-  /** Colonnes reprises dans les chiffres clés de la fiche pays. */
-  chiffres: string[];
-  /** Colonnes qui contiennent une énumération, présentées chacune dans son bloc. */
-  enumerations?: string[];
-  /** Colonnes du tableau, après le nom du pays et la zone. */
-  colonnes: string[];
-  regions: Repere[];
-  poles?: Repere[];
-  lisere?: { libelle: string; isos: ReadonlySet<string> };
-  /** Barre de 0 à 100 % avec un seuil marqué. */
-  jauge?: { champ: string; seuil: number; libelle: string };
-  avertissement?: string;
-}
-
-/** Ce que les fichiers écrivent quand il n'y a pas de valeur, et la classe de légende associée. */
-const ABSENCES: Record<string, string> = { 'hors UE': 'hors_ue', 'donnée absente': 'absent' };
-
-const estAbsence = (c: ClasseLegende): boolean => Object.values(ABSENCES).includes(c.id);
-
-/** Borne basse d'une classe, lue dans son identifiant : « 375-479 » donne 375, « 480+ » donne 480. */
-const borneBasse = (c: ClasseLegende): number => Number(/^\d+/.exec(c.id)?.[0]);
-
-const chiffree = (champ: string) => (ligne: Ligne) => (estNombre(ligne[champ]) ? valeur(ligne[champ], champ) : null);
-
-const trouver = (classes: ClasseLegende[], id: string): ClasseLegende => {
-  const classe = classes.find((c) => c.id === id);
-  if (!classe) throw new Error(`Aucune classe de légende « ${id} »`);
-  return classe;
-};
-
-function parSeuils(champ: string, libelle: string, classes: ClasseLegende[]): Mesure {
-  const paliers = classes.filter((c) => !estAbsence(c)).sort((a, b) => borneBasse(b) - borneBasse(a));
-  return {
-    champ,
-    principal: champ,
-    libelle,
-    categories: false,
-    classes,
-    classe(ligne) {
-      const v = ligne[champ];
-      const palier = estNombre(v) ? paliers.find((c) => Number(v) >= borneBasse(c)) : undefined;
-      return palier ?? trouver(classes, ABSENCES[v] ?? v);
-    },
-    valeur: (ligne) => valeur(ligne[champ], champ),
-    detail: () => null,
-    etiquette: chiffree(champ),
-  };
-}
-
-function parCategories(carte: Carte): Mesure {
-  const classe = (ligne: Ligne): ClasseLegende => trouver(carte.legende, ligne[carte.champ_couleur]);
-  return {
-    champ: carte.champ_couleur,
-    principal: carte.champ_couleur,
-    libelle: '',
-    categories: true,
-    classes: carte.legende,
-    classe,
-    valeur: (ligne) => classe(ligne).libelle,
-    detail: () => null,
-    etiquette: () => null,
-  };
-}
+import { cartes, csv, pays, sources, type Carte, type ClasseLegende } from './donnees.ts';
+import {
+  borneBasse,
+  chiffree,
+  estAbsence,
+  identifiant,
+  parCategories,
+  parSeuils,
+  SANS_COULEUR,
+  tableauPays,
+  trouver,
+  type Fabrique,
+  type Mesure,
+  type Planche,
+  type Repere,
+  type Signe,
+  type Taille,
+} from './modele.ts';
+import { fabriquesPoints } from './planches-points.ts';
+import { bascules, estNombre, lireNombre, nombre, t, valeur } from './textes.ts';
 
 /** Classes de la deuxième vue : mêmes couleurs, bornes prises dans `seuils_alternatifs`. */
 function classesAlternatives(carte: Carte, modeles: ClasseLegende[]): ClasseLegende[] {
@@ -140,25 +44,28 @@ const regionsDe = (carte: Carte, classer: (valeur: string) => ClasseLegende | nu
   csv('regions.csv')
     .filter((r) => Number(r.carte) === carte.id)
     .map((r) => ({
-      id: sansAccents(r.nom).replaceAll(' ', '-'),
+      id: identifiant(r.nom),
       iso: r.iso,
+      isos: [r.iso],
       nom: r.nom,
       lon: Number(r.lon),
       lat: Number(r.lat),
       valeur: r.valeur,
       detail: pays.get(r.iso)!.nom,
       explication: r.explication,
-      source: r.source,
-      classe: classer(r.valeur),
+      sources: [r.source],
+      fiabilite: sources.get(r.source)!.fiabilite,
+      marqueur: { classe: classer(r.valeur), forme: 'cercle' },
+      etiquette: r.nom,
       part: null,
     }));
 
-/** Une vue qui ne colore pas les pays les laisse blancs, comme la terre du fond. */
-const SANS_COULEUR: ClasseLegende = { id: '', libelle: '', couleur: '#FFFFFF', motif: 'plein', definition: '' };
-
-type Fabrique = (carte: Carte, lignes: Map<string, Ligne>) => Omit<Planche, 'carte' | 'lignes'>;
+/** Les points régionaux prennent la couleur de leur classe : le signe, lui, reste vide. */
+const signeRegion: Signe = { libelle: t('legende.points_regions'), region: true };
 
 const fabriques: Record<number, Fabrique> = {
+  ...fabriquesPoints,
+
   1(carte) {
     const aides = ['aide_culturelle', 'aide_recherche', 'aide_creation_studio'];
     return {
@@ -179,16 +86,19 @@ const fabriques: Record<number, Fabrique> = {
     const plusGrand = Math.max(...villes.map((v) => Number(v.emplois)));
     const poles = villes.map(
       (v): Repere => ({
-        id: sansAccents(v.ville).replaceAll(' ', '-'),
+        id: identifiant(v.ville),
         iso: v.iso,
+        isos: [v.iso],
         nom: v.ville,
         lon: Number(v.lon),
         lat: Number(v.lat),
         valeur: t('unites.emplois', { nombre: nombre(v.emplois) }),
         detail: `${v.pays}, ${v.annee}`,
         explication: null,
-        source: v.source,
-        classe: null,
+        sources: [v.source],
+        fiabilite: sources.get(v.source)!.fiabilite,
+        marqueur: { classe: null },
+        etiquette: v.ville,
         part: Number(v.emplois) / plusGrand,
       }),
     );
@@ -218,6 +128,9 @@ const fabriques: Record<number, Fabrique> = {
           principal: 'emplois',
           libelle: parPole,
           categories: false,
+          teinte: false,
+          compter: couleurs.compter,
+          signes: [],
           classes: [],
           classe: () => SANS_COULEUR,
           valeur: (ligne) =>
@@ -232,7 +145,15 @@ const fabriques: Record<number, Fabrique> = {
             temoins: temoins([9000, 5000, 2000], plusGrand, 'emplois'),
           },
           points: poles,
-          tableau: { fichier, colonnes: ['ville', 'pays', 'emplois', 'annee'] },
+          tableaux: [
+            {
+              fichier,
+              titre: parPole,
+              colonnes: ['ville', 'pays', 'emplois', 'annee'],
+              tri: { colonne: 'emplois', croissant: false },
+              reperes: poles,
+            },
+          ],
         },
       ],
       chiffres: ['chiffre_affaires_meur', 'ca_par_emploi_keur', 'emplois', 'studios', 'annee'],
@@ -244,12 +165,11 @@ const fabriques: Record<number, Fabrique> = {
 
   5(carte, lignes) {
     return {
-      mesures: [parCategories(carte)],
+      mesures: [{ ...parCategories(carte), signes: [{ libelle: t('colonnes.concerne_par_projet_ue'), lisere: true }] }],
       chiffres: ['membre_ue', 'concerne_par_projet_ue'],
       colonnes: ['categorie', 'membre_ue', 'concerne_par_projet_ue', 'fiabilite'],
       regions: [],
       lisere: {
-        libelle: t('colonnes.concerne_par_projet_ue'),
         isos: new Set([...lignes.values()].filter((l) => l.concerne_par_projet_ue === 'oui').map((l) => l.iso)),
       },
       avertissement: t('avertissements.carte_05'),
@@ -261,7 +181,7 @@ const fabriques: Record<number, Fabrique> = {
     const classes: Record<string, string> = { PEGI: 'force_de_loi', USK: 'autre_systeme' };
     const regions = regionsDe(carte, (v) => trouver(carte.legende, classes[v]));
     return {
-      mesures: [{ ...parCategories(carte), points: regions }],
+      mesures: [{ ...parCategories(carte), points: regions, signes: [signeRegion] }],
       chiffres: ['systeme'],
       colonnes: ['categorie', 'systeme', 'fiabilite'],
       regions,
@@ -297,16 +217,11 @@ const fabriques: Record<number, Fabrique> = {
     return {
       mesures: [
         {
-          champ,
-          principal: champ,
-          libelle: '',
-          categories: false,
-          classes: carte.legende,
+          ...parSeuils(champ, '', carte.legende),
           classe: (ligne) => trouver(carte.legende, ligne.niveau),
-          valeur: (ligne) => valeur(ligne[champ], champ),
           detail: (ligne) => ligne.langue,
-          etiquette: chiffree(champ),
           points: regions,
+          signes: [signeRegion],
         },
       ],
       chiffres: ['langue', 'jeux', 'part_pct', 'estimation_traductions_choisies'],
@@ -328,7 +243,9 @@ export function planche(id: number): Planche | null {
   let p = cache.get(id);
   if (!p) {
     const lignes = new Map(csv(carte.fichier_pays).map((l) => [l.iso, l]));
-    p = { carte, lignes, ...fabrique(carte, lignes) };
+    const { colonnes, ...reste } = fabrique(carte, lignes);
+    p = { carte, lignes, ...reste };
+    for (const m of p.mesures) if (!m.tableaux.length) m.tableaux = [tableauPays(carte, colonnes, m)];
     cache.set(id, p);
   }
   return p;
@@ -341,6 +258,7 @@ export function planche(id: number): Planche | null {
 export function ordonner(isos: string[], p: Planche, mesure: Mesure): string[] {
   const rang = (iso: string): number => {
     const ligne = p.lignes.get(iso)!;
+    if (mesure.rang) return mesure.rang(ligne);
     if (mesure.categories) return mesure.classes.indexOf(mesure.classe(ligne));
     const brut = ligne[mesure.principal];
     return estNombre(brut) ? -Number(brut) : Infinity;
@@ -352,7 +270,6 @@ export function ordonner(isos: string[], p: Planche, mesure: Mesure): string[] {
 export function sourcesDeLaPlanche(p: Planche): string[] {
   const { carte } = p;
   const citees = csv(carte.fichier_pays).flatMap((l) => l.sources.split('|'));
-  const points = carte.fichier_points ? csv(carte.fichier_points).flatMap((l) => (l.sources ?? l.source).split('|')) : [];
-  const reperes = [...p.regions, ...(p.poles ?? [])].map((r) => r.source);
-  return [...new Set([...carte.sources, ...citees, ...points, ...reperes])].filter((id) => id !== 'aucune source mobilisée');
+  const reperes = [...p.regions, ...(p.poles ?? []), ...(p.elements?.reperes ?? [])].flatMap((r) => r.sources);
+  return [...new Set([...carte.sources, ...citees, ...reperes])].filter((id) => id !== 'aucune source mobilisée');
 }

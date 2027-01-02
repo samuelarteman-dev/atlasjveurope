@@ -1,0 +1,39 @@
+date,iso,pays,ville,position,lat,lon,type,titre,participants,source
+1985-01-07,IE,Irlande,Limerick,ville du mouvement,52.66,-8.63,grève,Les ouvriers d’Atari se mettent en grève et occupent l’usine,non communiqué,GWS
+2009-10-23,FR,France,Clermont-Ferrand,ville du mouvement,45.78,3.09,grève,Grève chez Prizee contre des licenciements,non communiqué,GWS
+2011-05-11,FR,France,Lyon,ville du mouvement,45.76,4.84,grève,Grève chez Eden Games contre Atari,51,GWS
+2017-09-11,FR,France,Paris,"capitale par défaut, mouvement national",48.86,2.35,syndicat,"Création du STJV, le syndicat du jeu vidéo",non communiqué,GWS
+2017-12-15,FI,Finlande,Helsinki,"capitale par défaut, mouvement national",60.17,24.94,syndicat,Création du syndicat Game Makers of Finland,non communiqué,GWS
+2018-02-14,FR,France,Paris,ville du mouvement,48.86,2.35,grève,Grève de 48 jours chez Eugen Systems,21,GWS
+2018-12-14,GB,Royaume-Uni,Londres,ville du mouvement,51.51,-0.13,syndicat,L’IWGB ouvre une branche jeu vidéo,non communiqué,GWS
+2019-11-16,IE,Irlande,Dublin,"capitale par défaut, mouvement national",53.35,-6.26,syndicat,Game Workers Unite rejoint le syndicat FSU,non communiqué,GWS
+2020-06-03,SE,Suède,Stockholm,ville du mouvement,59.33,18.07,accord,Paradox signe un accord collectif avec deux syndicats,non communiqué,GWS
+2020-10-14,FR,France,Versailles,ville du mouvement,48.8,2.13,grève,Grève contre la fermeture de Blizzard à Versailles,non communiqué,GWS
+2022-04-28,HR,Croatie,Zagreb,ville du mouvement,45.81,15.98,accord,Gamechuck signe le premier accord collectif du jeu vidéo croate,10,GWS
+2022-06-16,DE,Allemagne,Berlin,ville du mouvement,52.52,13.4,syndicat,Première conférence internationale sur la syndicalisation du secteur,non communiqué,GWS
+2023-10-01,PL,Pologne,Varsovie,"capitale par défaut, mouvement national",52.23,21.01,syndicat,Création du syndicat polonais du jeu vidéo,non communiqué,GWS
+2023-12-06,PL,Pologne,Varsovie,"capitale par défaut, mouvement national",52.23,21.01,syndicat,CD Projekt reconnaît le syndicat,non communiqué,GWS
+2024-01-15,ES,Espagne,Madrid,"capitale par défaut, mouvement national",40.42,-3.7,syndicat,"Création de CSVI, la section jeu vidéo de la CGT",non communiqué,GWS
+2024-02-06,FI,Finlande,Helsinki,"capitale par défaut, mouvement national",60.17,24.94,manifestation,Le syndicat finlandais rejoint un mouvement national,non communiqué,GWS
+2024-02-08,DK,Danemark,Copenhague,"capitale par défaut, mouvement national",55.68,12.57,syndicat,Lancement d’une initiative intersyndicale pour le jeu vidéo,non communiqué,GWS
+2024-02-14,FR,France,Paris,ville du mouvement,48.86,2.35,grève,Grève pour les salaires chez Ubisoft,700,GWS
+2024-04-12,SE,Suède,Stockholm,ville du mouvement,59.33,18.07,accord,Avalanche accepte un accord collectif avec deux syndicats,non communiqué,GWS
+2024-07-24,ES,Espagne,Barcelone,ville du mouvement,41.39,2.17,syndicat,Création d’une section syndicale chez Ubisoft Barcelone,non communiqué,GWS
+2024-07-29,ES,Espagne,Madrid,ville du mouvement,40.42,-3.7,syndicat,Création d’une section syndicale chez EA Espagne,non communiqué,GWS
+2024-08-09,PL,Pologne,Wrocław,ville du mouvement,51.11,17.04,syndicat,Création d’une section syndicale chez Techland,non communiqué,GWS
+2024-08-19,DE,Allemagne,Cologne,ville du mouvement,50.94,6.96,campagne,ver.di présente ses revendications pour le secteur,non communiqué,GWS
+2024-09-18,ES,Espagne,Barcelone,ville du mouvement,41.39,2.17,syndicat,Création d’une section syndicale chez King,non communiqué,GWS
+2024-10-16,FR,France,Paris,ville du mouvement,48.86,2.35,grève,Trois jours de grève chez Ubisoft contre le retour au bureau,1000,GWS
+2024-10-17,IT,Italie,Milan,ville du mouvement,45.46,9.19,grève,Les équipes milanaises d’Ubisoft rejoignent la grève,non communiqué,GWS
+2024-11-30,PL,Pologne,Varsovie,ville du mouvement,52.23,21.01,syndicat,Création d’une section syndicale chez GOG,non communiqué,GWS
+2025-02-07,ES,Espagne,Madrid,"capitale par défaut, mouvement national",40.42,-3.7,syndicat,Création d’une section syndicale chez Blizzard Espagne,non communiqué,GWS
+2025-02-13,FR,France,Paris,"capitale par défaut, mouvement national",48.86,2.35,grève,Première grève générale du jeu vidéo en France,1000,GWS
+2025-10-02,GB,Royaume-Uni,Londres,ville du mouvement,51.51,-0.13,syndicat,Création d’une section syndicale chez ZA/UM,20,GWS
+2025-11-14,GB,Royaume-Uni,Édimbourg,ville du mouvement,55.95,-3.19,lettre ouverte,Lettre de 220 salariés de Rockstar contre le licenciement de syndiqués,220,GWS
+2025-12-09,FR,France,Paris,ville du mouvement,48.86,2.35,syndicat,Six syndicats d’Europe de l’Ouest forment un front commun,non communiqué,GWS
+2026-02-10,FR,France,Paris,ville du mouvement,48.86,2.35,grève,"Grève chez Ubisoft, à Paris et à Milan",1200,GWS
+2026-06-30,ES,Espagne,Barcelone,ville du mouvement,41.39,2.17,grève,Grève contre des licenciements chez Ubisoft Barcelone,non communiqué,GWS
+2026-07-23,FR,France,Paris,"capitale par défaut, mouvement national",48.86,2.35,grève,Appel du STJV à une grève nationale,non communiqué,GWS
+2026-07-30,GB,Royaume-Uni,Édimbourg,"capitale par défaut, mouvement national",55.95,-3.19,syndicat,Les salariés de Rockstar demandent la reconnaissance de leur syndicat,non communiqué,GWS
+2026-08-05,FR,France,Paris,ville du mouvement,48.86,2.35,grève,Grève illimitée annoncée chez Quantic Dream,115,GWS
+2026-09-25,SE,Suède,Stockholm,"capitale par défaut, mouvement national",59.33,18.07,accord,King signe un accord collectif quelques heures avant une grève,non communiqué,THISISDELIGHTFUL_KING

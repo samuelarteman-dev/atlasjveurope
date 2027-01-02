@@ -1,0 +1,43 @@
+iso,pays,langue,jeux,part_pct,estimation_traductions_choisies,niveau,explication,sources,fiabilite
+GB,Royaume-Uni,anglais,193073,95.8,190451,universel,"Anglais : 193 073 jeux sur 201 615, soit 95,8 %. L’anglais est la langue par défaut de l’industrie. Gallois et scots, eux, restent au plancher.",STEAM_2027,bonne
+IE,Irlande,irlandais,2765,1.4,143,plancher,"Irlandais : 2 765 jeux sur 201 615, soit 1,4 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 143. Première langue officielle du pays, l’irlandais est presque absent. Les joueurs irlandais jouent en anglais, et l’industrie le sait.",STEAM_2027,bonne
+FR,France,français,58577,29.1,55955,bon,"Français : 58 577 jeux sur 201 615, soit 29,1 %. Le français fait jeu égal avec l’allemand, en tête des langues d’Europe après l’anglais.",STEAM_2027,bonne
+BE,Belgique,néerlandais,13794,6.8,11172,moyen,"Néerlandais : 13 794 jeux sur 201 615, soit 6,8 %. La carte montre le néerlandais, langue de la majorité. Les francophones profitent de l’offre française, quatre fois plus large.",STEAM_2027,bonne
+NL,Pays-Bas,néerlandais,13794,6.8,11172,moyen,"Néerlandais : 13 794 jeux sur 201 615, soit 6,8 %. Peu de traductions pour un pays riche et joueur. Hypothèse : le très bon niveau d’anglais coûte cher au néerlandais.",STEAM_2027,bonne
+LU,Luxembourg,luxembourgeois,2704,1.3,82,plancher,"Luxembourgeois : 2 704 jeux sur 201 615, soit 1,3 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 82. Le luxembourgeois est presque absent, mais le pays jongle avec le français et l’allemand, très bien servis.",STEAM_2027,bonne
+DE,Allemagne,allemand,59516,29.5,56894,bon,"Allemand : 59 516 jeux sur 201 615, soit 29,5 %. Première langue d’Europe après l’anglais.",STEAM_2027,bonne
+AT,Autriche,allemand,59516,29.5,56894,bon,"Allemand : 59 516 jeux sur 201 615, soit 29,5 %. Le pays profite de l’offre allemande.",STEAM_2027,bonne
+CH,Suisse,allemand,59516,29.5,56894,bon,"Allemand : 59 516 jeux sur 201 615, soit 29,5 %. Trois langues bien servies sur quatre : allemand, français, italien. Le romanche n’existe pas dans la liste de Steam.",STEAM_2027,bonne
+DK,Danemark,danois,9590,4.8,6968,faible,"Danois : 9 590 jeux sur 201 615, soit 4,8 %.",STEAM_2027,bonne
+NO,Norvège,norvégien,9493,4.7,6871,faible,"Norvégien : 9 493 jeux sur 201 615, soit 4,7 %.",STEAM_2027,bonne
+SE,Suède,suédois,11042,5.5,8420,moyen,"Suédois : 11 042 jeux sur 201 615, soit 5,5 %.",STEAM_2027,bonne
+FI,Finlande,finnois,9540,4.7,6918,faible,"Finnois : 9 540 jeux sur 201 615, soit 4,7 %. Un pays champion de la mobilisation des joueurs (carte 8), mais moins de 5 % des jeux dans sa langue.",STEAM_2027,bonne
+IS,Islande,islandais,2806,1.4,184,plancher,"Islandais : 2 806 jeux sur 201 615, soit 1,4 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 184.",STEAM_2027,bonne
+ES,Espagne,espagnol,56069,27.8,53447,bon,"Espagnol : 56 069 jeux sur 201 615, soit 27,8 %. Le castillan est très bien servi. Catalan, basque et galicien, non : voir les points sur la carte.",STEAM_2027,bonne
+PT,Portugal,portugais,20533,10.2,17911,moyen,"Portugais : 20 533 jeux sur 201 615, soit 10,2 %. Le portugais d’Europe est deux fois moins proposé que celui du Brésil (20,4 %).",STEAM_2027,bonne
+IT,Italie,italien,39424,19.6,36802,bon,"Italien : 39 424 jeux sur 201 615, soit 19,6 %.",STEAM_2027,bonne
+GR,Grèce,grec,8823,4.4,6201,faible,"Grec : 8 823 jeux sur 201 615, soit 4,4 %.",STEAM_2027,bonne
+CY,Chypre,grec,8823,4.4,6201,faible,"Grec : 8 823 jeux sur 201 615, soit 4,4 %. Le pays profite de l’offre grecque.",STEAM_2027,bonne
+MT,Malte,maltais,2684,1.3,62,plancher,"Maltais : 2 684 jeux sur 201 615, soit 1,3 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 62. La langue officielle de l’UE la moins servie : une soixantaine de jeux au-dessus du plancher.",STEAM_2027,bonne
+PL,Pologne,polonais,29029,14.4,26407,bon,"Polonais : 29 029 jeux sur 201 615, soit 14,4 %. Loin devant toutes les autres langues d’Europe centrale. Le pays est aussi un poids lourd de la production (carte 2).",STEAM_2027,bonne
+CZ,Tchéquie,tchèque,12375,6.1,9753,moyen,"Tchèque : 12 375 jeux sur 201 615, soit 6,1 %.",STEAM_2027,bonne
+SK,Slovaquie,slovaque,3209,1.6,587,plancher,"Slovaque : 3 209 jeux sur 201 615, soit 1,6 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 587.",STEAM_2027,bonne
+HU,Hongrie,hongrois,10242,5.1,7620,moyen,"Hongrois : 10 242 jeux sur 201 615, soit 5,1 %.",STEAM_2027,bonne
+SI,Slovénie,slovène,2856,1.4,234,plancher,"Slovène : 2 856 jeux sur 201 615, soit 1,4 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 234.",STEAM_2027,bonne
+EE,Estonie,estonien,2950,1.5,328,plancher,"Estonien : 2 950 jeux sur 201 615, soit 1,5 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 328.",STEAM_2027,bonne
+LV,Lettonie,letton,2874,1.4,252,plancher,"Letton : 2 874 jeux sur 201 615, soit 1,4 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 252.",STEAM_2027,bonne
+LT,Lituanie,lituanien,2965,1.5,343,plancher,"Lituanien : 2 965 jeux sur 201 615, soit 1,5 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 343.",STEAM_2027,bonne
+HR,Croatie,croate,3045,1.5,423,plancher,"Croate : 3 045 jeux sur 201 615, soit 1,5 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 423.",STEAM_2027,bonne
+RS,Serbie,serbe,3077,1.5,455,plancher,"Serbe : 3 077 jeux sur 201 615, soit 1,5 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 455.",STEAM_2027,bonne
+BA,Bosnie-Herzégovine,bosnien,2756,1.4,134,plancher,"Bosnien : 2 756 jeux sur 201 615, soit 1,4 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 134.",STEAM_2027,bonne
+ME,Monténégro,monténégrin,donnée absente,donnée absente,donnée absente,absent_de_steam,"Le monténégrin n’existe pas dans la liste des langues de Steam. Les joueurs se tournent vers le serbe, lui-même au plancher.",STEAM_2027,sans objet
+XK,Kosovo,albanais,2756,1.4,134,plancher,"Albanais : 2 756 jeux sur 201 615, soit 1,4 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 134. Le pays partage l’offre albanaise, au plancher.",STEAM_2027,bonne
+MK,Macédoine du Nord,macédonien,2732,1.4,110,plancher,"Macédonien : 2 732 jeux sur 201 615, soit 1,4 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 110.",STEAM_2027,bonne
+AL,Albanie,albanais,2756,1.4,134,plancher,"Albanais : 2 756 jeux sur 201 615, soit 1,4 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 134.",STEAM_2027,bonne
+RO,Roumanie,roumain,9103,4.5,6481,faible,"Roumain : 9 103 jeux sur 201 615, soit 4,5 %.",STEAM_2027,bonne
+BG,Bulgarie,bulgare,8136,4.0,5514,faible,"Bulgare : 8 136 jeux sur 201 615, soit 4,0 %.",STEAM_2027,bonne
+UA,Ukraine,ukrainien,15915,7.9,13293,moyen,"Ukrainien : 15 915 jeux sur 201 615, soit 7,9 %. L’ukrainien devance le tchèque, le hongrois et toutes les langues nordiques.",STEAM_2027,bonne
+MD,Moldavie,roumain,9103,4.5,6481,faible,"Roumain : 9 103 jeux sur 201 615, soit 4,5 %. Le pays profite de l’offre roumaine, et souvent de l’offre russe.",STEAM_2027,bonne
+BY,Biélorussie,biélorusse,2911,1.4,289,plancher,"Biélorusse : 2 911 jeux sur 201 615, soit 1,4 %. Une fois retirés les jeux qui cochent toutes les langues, il en reste environ 289. Le russe domine l’usage, le biélorusse reste au plancher.",STEAM_2027,bonne
+RU,Russie,russe,54013,26.8,51391,bon,"Russe : 54 013 jeux sur 201 615, soit 26,8 %. Le russe reste l’une des langues les mieux servies d’Europe, malgré le retrait de nombreux éditeurs.",STEAM_2027,bonne
+TR,Turquie,turc,25367,12.6,22745,bon,"Turc : 25 367 jeux sur 201 615, soit 12,6 %. Le turc devance toutes les langues nordiques.",STEAM_2027,bonne

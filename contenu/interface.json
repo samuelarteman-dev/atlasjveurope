@@ -1,0 +1,91 @@
+{
+  "navigation": {
+    "sommaire": "Sommaire",
+    "carte_precedente": "Carte précédente",
+    "carte_suivante": "Carte suivante",
+    "retour_europe": "Revenir à l’Europe",
+    "fil_europe": "Europe"
+  },
+  "recherche": {
+    "etiquette": "Rechercher un pays",
+    "exemple": "Finlande, Chypre, Serbie…",
+    "aucun_resultat": "Aucun pays de ce nom dans l’atlas."
+  },
+  "panneau": {
+    "a_retenir": "À retenir",
+    "par_zone": "Par zone",
+    "lecture": "Comment lire cette carte",
+    "methode": "Méthode",
+    "limites": "Limites",
+    "sources": "Sources",
+    "donnees_du": "Données au 1er janvier 2027",
+    "invite": "Choisis un pays ou une zone sur la carte."
+  },
+  "fiche_pays": {
+    "ouvrir": "Ce pays en dix cartes",
+    "titre": "{pays} en dix cartes",
+    "population": "{nombre} habitants en 2025",
+    "membre_ue": "Membre de l’UE",
+    "hors_ue": "Hors UE"
+  },
+  "fiabilite": {
+    "titre": "Fiabilité",
+    "bonne": "Fiabilité bonne : source officielle, ou plusieurs sources concordantes.",
+    "moyenne": "Fiabilité moyenne : source unique ou secondaire, à confirmer.",
+    "sans objet": "Aucune donnée pour ce pays."
+  },
+  "outils": {
+    "voir_tableau": "Voir le tableau",
+    "voir_carte": "Voir la carte",
+    "trier": "Trier par {colonne}",
+    "telecharger_png": "Télécharger la carte (PNG)",
+    "telecharger_csv": "Télécharger les données (CSV)",
+    "copier_lien": "Copier le lien",
+    "lien_copie": "Lien copié",
+    "zoom_plus": "Zoomer",
+    "zoom_moins": "Dézoomer",
+    "zoom_reset": "Recadrer",
+    "fermer": "Fermer"
+  },
+  "bascules": {
+    "carte_02": [
+      "Par pays",
+      "Les vingt premiers pôles"
+    ],
+    "carte_04": [
+      "Mouvements documentés",
+      "Sondage de mars 2022"
+    ],
+    "carte_08": [
+      "En % du seuil national",
+      "Pour 100 000 habitants"
+    ],
+    "carte_09": [
+      "Toutes les dates",
+      "Année par année"
+    ]
+  },
+  "etats": {
+    "donnee_absente": "Donnée absente",
+    "hors_ue": "Hors UE",
+    "part_minoritaire": "Part minoritaire",
+    "controle": "Contrôle",
+    "cession": "Cession en cours",
+    "ferme": "Studio fermé",
+    "en_vigueur": "En vigueur",
+    "leve": "Levé",
+    "retrait": "Retrait par l’éditeur",
+    "jamais": "Jamais interdit"
+  },
+  "accessibilite": {
+    "aller_au_contenu": "Aller au contenu",
+    "carte": "Carte de l’Europe : {titre}",
+    "pays_selectionne": "{pays} sélectionné",
+    "legende_filtre": "Afficher seulement : {libelle}"
+  },
+  "pied": {
+    "frontieres": "À propos des frontières",
+    "credit_fond": "Fond de carte : Natural Earth, domaine public",
+    "credit_syndicats": "Mobilisations : Game Worker Solidarity, base libre"
+  }
+}

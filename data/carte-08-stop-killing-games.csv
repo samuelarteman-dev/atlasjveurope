@@ -1,0 +1,43 @@
+iso,pays,signatures,seuil,pourcentage_seuil,signatures_100k_hab,seuil_atteint,explication,sources,fiabilite
+GB,Royaume-Uni,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative. Le mouvement y a mené sa propre pétition devant le Parlement.,ICE_2024_7|WIKI_SKG,sans objet
+IE,Irlande,36073,9165,394,659,oui,"36 073 signatures valides, soit 394 % du seuil national et 659 pour 100 000 habitants. Petit pays, grosse mobilisation.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+FR,France,145289,55695,261,211,oui,"145 289 signatures valides, soit 261 % du seuil national et 211 pour 100 000 habitants. Deuxième contingent en volume, mais 23e sur 27 par habitant.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+BE,Belgique,31846,14805,215,267,oui,"31 846 signatures valides, soit 215 % du seuil national et 267 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+NL,Pays-Bas,90413,20445,442,500,oui,"90 413 signatures valides, soit 442 % du seuil national et 500 pour 100 000 habitants. Troisième du classement, loin devant ses voisins.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+LU,Luxembourg,2465,4230,58,359,non,"2 465 signatures valides, soit 58 % du seuil national et 359 pour 100 000 habitants. Seuil manqué, malgré un taux par habitant honorable.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+DE,Allemagne,233180,67680,345,279,oui,"233 180 signatures valides, soit 345 % du seuil national et 279 pour 100 000 habitants. Le plus gros contingent, tous pays confondus.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+AT,Autriche,20714,13395,155,225,oui,"20 714 signatures valides, soit 155 % du seuil national et 225 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+CH,Suisse,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet
+DK,Danemark,36010,9870,365,599,oui,"36 010 signatures valides, soit 365 % du seuil national et 599 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+NO,Norvège,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet
+SE,Suède,71158,14805,481,672,oui,"71 158 signatures valides, soit 481 % du seuil national et 672 pour 100 000 habitants. Deuxième du classement par rapport au seuil.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+FI,Finlande,54538,9870,553,966,oui,"54 538 signatures valides, soit 553 % du seuil national et 966 pour 100 000 habitants. Championne de l’UE, au seuil comme par habitant.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+IS,Islande,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet
+ES,Espagne,121616,41595,292,246,oui,"121 616 signatures valides, soit 292 % du seuil national et 246 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+PT,Portugal,31585,14805,213,277,oui,"31 585 signatures valides, soit 213 % du seuil national et 277 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+IT,Italie,77030,53580,144,131,oui,"77 030 signatures valides, soit 144 % du seuil national et 131 pour 100 000 habitants. Dernière de l’UE par habitant.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+GR,Grèce,19618,14805,133,189,oui,"19 618 signatures valides, soit 133 % du seuil national et 189 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+CY,Chypre,1997,4230,47,146,non,"1 997 signatures valides, soit 47 % du seuil national et 146 pour 100 000 habitants. Seuil manqué. Le pays affiche pourtant le premier chiffre d’affaires de l’UE (carte 2).",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+MT,Malte,2007,4230,47,345,non,"2 007 signatures valides, soit 47 % du seuil national et 345 pour 100 000 habitants. Seuil manqué : il manquait un peu plus de 2 200 signatures.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+PL,Pologne,143826,36660,392,395,oui,"143 826 signatures valides, soit 392 % du seuil national et 395 pour 100 000 habitants. Plus de signatures que l’Espagne, avec un quart d’habitants en moins.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+CZ,Tchéquie,25935,14805,175,238,oui,"25 935 signatures valides, soit 175 % du seuil national et 238 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+SK,Slovaquie,18628,9870,189,344,oui,"18 628 signatures valides, soit 189 % du seuil national et 344 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+HU,Hongrie,25595,14805,173,269,oui,"25 595 signatures valides, soit 173 % du seuil national et 269 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+SI,Slovénie,6520,5640,116,306,oui,"6 520 signatures valides, soit 116 % du seuil national et 306 pour 100 000 habitants. Seuil franchi de justesse.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+EE,Estonie,9296,4935,188,681,oui,"9 296 signatures valides, soit 188 % du seuil national et 681 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+LV,Lettonie,7526,5640,133,406,oui,"7 526 signatures valides, soit 133 % du seuil national et 406 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+LT,Lituanie,14461,7755,186,501,oui,"14 461 signatures valides, soit 186 % du seuil national et 501 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+HR,Croatie,14403,8460,170,372,oui,"14 403 signatures valides, soit 170 % du seuil national et 372 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+RS,Serbie,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet
+BA,Bosnie-Herzégovine,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet
+ME,Monténégro,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet
+XK,Kosovo,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet
+MK,Macédoine du Nord,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet
+AL,Albanie,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet
+RO,Roumanie,38221,23265,164,201,oui,"38 221 signatures valides, soit 164 % du seuil national et 201 pour 100 000 habitants.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+BG,Bulgarie,14238,11985,119,221,oui,"14 238 signatures valides, soit 119 % du seuil national et 221 pour 100 000 habitants. Seuil franchi sans marge.",ICE_2024_7|ICE_FORUM|BANQUE_MONDIALE,bonne
+UA,Ukraine,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet
+MD,Moldavie,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet
+BY,Biélorussie,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet
+RU,Russie,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet
+TR,Turquie,hors UE,hors UE,hors UE,hors UE,hors UE,Hors UE : ses citoyens ne pouvaient pas signer cette initiative.,ICE_2024_7,sans objet

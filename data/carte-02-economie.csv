@@ -1,0 +1,43 @@
+iso,pays,studios,emplois,chiffre_affaires_meur,ca_par_emploi_keur,annee,explication,sources,fiabilite
+GB,Royaume-Uni,2148,28516,donnée absente,donnée absente,2024,"28 516 emplois et 2 148 studios. Premier employeur du continent. La source ne donne pas de chiffre d’affaires, donc pas de cercle sur la carte.",EGDF2024,bonne
+IE,Irlande,63,2100,donnée absente,donnée absente,2023,2 100 emplois et 63 studios. Chiffres de 2023. Pas de chiffre d’affaires dans la source.,EGDF2024,moyenne
+FR,France,575,12000,4210,351,2024,"4 210 M€ de chiffre d’affaires pour 12 000 emplois, soit 351 000 € par personne. Attention, le total français varie fort d’une année à l’autre, au gré des sorties des gros éditeurs.",EGDF2024,bonne
+BE,Belgique,128,674,70,104,2024,"70 M€ de chiffre d’affaires pour 674 emplois, soit 104 000 € par personne. Le pays compte 128 studios.",EGDF2024,bonne
+NL,Pays-Bas,561,3635,763,210,2023 et 2024,"763 M€ de chiffre d’affaires pour 3 635 emplois, soit 210 000 € par personne. Effectif et chiffre d’affaires de 2023. Le nombre de studios varie selon les pages de la source : 561 ou 368.",EGDF2024,moyenne
+LU,Luxembourg,15,donnée absente,donnée absente,donnée absente,2024,15 studios recensés. La source ne donne que le nombre de studios.,EGDF2024,bonne
+DE,Allemagne,910,12408,3730,301,2024,"3 730 M€ de chiffre d’affaires pour 12 408 emplois, soit 301 000 € par personne. La fédération allemande annonce déjà un effectif plus bas pour 2026 : 12 235 personnes.",EGDF2024|GAME_DE,bonne
+AT,Autriche,149,1080,93,86,2024,"93 M€ de chiffre d’affaires pour 1 080 emplois, soit 86 000 € par personne. Le pays compte 149 studios.",EGDF2024,bonne
+CH,Suisse,donnée absente,donnée absente,donnée absente,donnée absente,donnée absente,Pays absent du rapport EGDF : aucune conclusion possible.,EGDF2024,sans objet
+DK,Danemark,225,2179,627,288,2024,"627 M€ de chiffre d’affaires pour 2 179 emplois, soit 288 000 € par personne. Le pays compte 225 studios.",EGDF2024,bonne
+NO,Norvège,34,838,56,67,2024,"56 M€ de chiffre d’affaires pour 838 emplois, soit 67 000 € par personne. Le pays compte 34 studios.",EGDF2024,bonne
+SE,Suède,1101,9130,3200,350,2024,"3 200 M€ de chiffre d’affaires pour 9 130 emplois, soit 350 000 € par personne. Première de l’UE en nombre de studios, sans aide culturelle à la production (voir carte 1).",EGDF2024,bonne
+FI,Finlande,272,3800,2850,750,2024,"2 850 M€ de chiffre d’affaires pour 3 800 emplois, soit 750 000 € par personne. Le pays de Supercell et de Rovio a misé tôt sur le mobile. Le chiffre par personne est hors norme.",EGDF2024,bonne
+IS,Islande,26,430,81,188,2024,"81 M€ de chiffre d’affaires pour 430 emplois, soit 188 000 € par personne. Une petite scène portée par Fenris Creations, l’ancien CCP Games.",EGDF2024,bonne
+ES,Espagne,473,10508,1464,139,2024,"1 464 M€ de chiffre d’affaires pour 10 508 emplois, soit 139 000 € par personne. Barcelone concentre à elle seule la moitié des emplois du pays.",EGDF2024,bonne
+PT,Portugal,152,934,61,65,2024,"61 M€ de chiffre d’affaires pour 934 emplois, soit 65 000 € par personne. Le pays compte 152 studios.",EGDF2024,bonne
+IT,Italie,200,2800,190,68,2024,"190 M€ de chiffre d’affaires pour 2 800 emplois, soit 68 000 € par personne. Le pays compte 200 studios.",EGDF2024,bonne
+GR,Grèce,18,90,donnée absente,donnée absente,2023,"90 emplois et 18 studios. Chiffres de 2023. Une petite scène, encore sans chiffre d’affaires publié.",EGDF2024,moyenne
+CY,Chypre,260,4320,4350,1007,2024,"4 350 M€ de chiffre d’affaires pour 4 320 emplois, soit 1 007 000 € par personne. Beaucoup d’éditeurs mobiles y ont leur siège : l’argent y est déclaré, même quand les joueurs sont ailleurs.",EGDF2024,bonne
+MT,Malte,donnée absente,donnée absente,donnée absente,donnée absente,donnée absente,Pays absent du rapport EGDF : aucune conclusion possible.,EGDF2024,sans objet
+PL,Pologne,824,14929,1293,87,2024,"1 293 M€ de chiffre d’affaires pour 14 929 emplois, soit 87 000 € par personne. Premier employeur de l’UE, mais loin du podium en chiffre d’affaires.",EGDF2024,bonne
+CZ,Tchéquie,180,2900,275,95,2024,"275 M€ de chiffre d’affaires pour 2 900 emplois, soit 95 000 € par personne. Le pays compte 180 studios.",EGDF2024,bonne
+SK,Slovaquie,66,831,61,73,2024,"61 M€ de chiffre d’affaires pour 831 emplois, soit 73 000 € par personne. Le pays compte 66 studios.",EGDF2024,bonne
+HU,Hongrie,donnée absente,donnée absente,donnée absente,donnée absente,donnée absente,Pays absent du rapport EGDF : aucune conclusion possible.,EGDF2024,sans objet
+SI,Slovénie,10,400,35,88,2023,"35 M€ de chiffre d’affaires pour 400 emplois, soit 88 000 € par personne. Chiffres de 2023.",EGDF2024,moyenne
+EE,Estonie,43,255,52,204,2024,"52 M€ de chiffre d’affaires pour 255 emplois, soit 204 000 € par personne. Le pays compte 43 studios.",EGDF2024,bonne
+LV,Lettonie,74,277,34,123,2024,"34 M€ de chiffre d’affaires pour 277 emplois, soit 123 000 € par personne. Le pays compte 74 studios.",EGDF2024,bonne
+LT,Lituanie,91,1868,241,129,2024,"241 M€ de chiffre d’affaires pour 1 868 emplois, soit 129 000 € par personne. Le pays compte 91 studios.",EGDF2024,bonne
+HR,Croatie,271,520,72,138,2024,"72 M€ de chiffre d’affaires pour 520 emplois, soit 138 000 € par personne. Le pays compte 271 studios.",EGDF2024,bonne
+RS,Serbie,100,4500,214,48,2024,"214 M€ de chiffre d’affaires pour 4 500 emplois, soit 48 000 € par personne. La moitié des emplois se concentre à Belgrade.",EGDF2024,bonne
+BA,Bosnie-Herzégovine,donnée absente,donnée absente,donnée absente,donnée absente,donnée absente,Pays absent du rapport EGDF : aucune conclusion possible.,EGDF2024,sans objet
+ME,Monténégro,donnée absente,donnée absente,donnée absente,donnée absente,donnée absente,Pays absent du rapport EGDF : aucune conclusion possible.,EGDF2024,sans objet
+XK,Kosovo,donnée absente,donnée absente,donnée absente,donnée absente,donnée absente,Pays absent du rapport EGDF : aucune conclusion possible.,EGDF2024,sans objet
+MK,Macédoine du Nord,20,297,8,27,2024,"8 M€ de chiffre d’affaires pour 297 emplois, soit 27 000 € par personne. Le pays compte 20 studios.",EGDF2024,bonne
+AL,Albanie,donnée absente,donnée absente,donnée absente,donnée absente,donnée absente,Pays absent du rapport EGDF : aucune conclusion possible.,EGDF2024,sans objet
+RO,Roumanie,206,6100,343,56,2024,"343 M€ de chiffre d’affaires pour 6 100 emplois, soit 56 000 € par personne. Beaucoup d’emplois, peu de chiffre d’affaires déclaré sur place.",EGDF2024,bonne
+BG,Bulgarie,50,1800,donnée absente,donnée absente,2024,"1 800 emplois et 50 studios. Chiffres estimés par la source, premiers relevés du pays.",EGDF2024,moyenne
+UA,Ukraine,donnée absente,donnée absente,donnée absente,donnée absente,donnée absente,Pays absent du rapport EGDF : aucune conclusion possible.,EGDF2024,sans objet
+MD,Moldavie,donnée absente,donnée absente,donnée absente,donnée absente,donnée absente,Pays absent du rapport EGDF : aucune conclusion possible.,EGDF2024,sans objet
+BY,Biélorussie,donnée absente,donnée absente,donnée absente,donnée absente,donnée absente,Pays absent du rapport EGDF : aucune conclusion possible.,EGDF2024,sans objet
+RU,Russie,donnée absente,donnée absente,donnée absente,donnée absente,donnée absente,Pays absent du rapport EGDF : aucune conclusion possible.,EGDF2024,sans objet
+TR,Turquie,851,14918,3500,235,2024,"3 500 M€ de chiffre d’affaires pour 14 918 emplois, soit 235 000 € par personne. Istanbul est le premier pôle recensé en Europe, avec 9 370 personnes.",EGDF2024,bonne

@@ -1,0 +1,43 @@
+iso,pays,categorie,systeme,explication,sources,fiabilite
+GB,Royaume-Uni,force_de_loi,PEGI,PEGI a force de loi depuis le 30 juillet 2012. Un commerçant ne peut pas vendre un jeu à un enfant trop jeune.,WIKI_PEGI,bonne
+IE,Irlande,reconnu_dispense,PEGI,"Les jeux PEGI échappent à la classification nationale, mais l’autorité irlandaise garde le pouvoir d’interdire un titre.",WIKI_PEGI,moyenne
+FR,France,force_de_loi,PEGI,La loi impose une étiquette d’âge sur les jeux. PEGI est le système reconnu en pratique.,WIKI_PEGI,bonne
+BE,Belgique,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+NL,Pays-Bas,force_de_loi,PEGI,"PEGI est adopté officiellement, et le code pénal sanctionne la vente aux mineurs trop jeunes.",WIKI_PEGI,bonne
+LU,Luxembourg,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+DE,Allemagne,autre_systeme,USK,L’exception allemande : seul l’USK compte. Un jeu refusé par l’USK peut finir à l’index fédéral.,WIKI_PEGI,bonne
+AT,Autriche,selon_region,PEGI et USK selon le Land,"Le pays est coupé en morceaux : PEGI a force de loi à Vienne et en Carinthie, l’USK allemand est obligatoire à Salzbourg, les autres Länder n’imposent rien.",WIKI_PEGI,bonne
+CH,Suisse,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+DK,Danemark,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+NO,Norvège,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+SE,Suède,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+FI,Finlande,force_de_loi,PEGI,"Les jeux PEGI sont dispensés de la classification nationale. Dans les deux cas, le code pénal veille.",WIKI_PEGI,moyenne
+IS,Islande,force_de_loi,PEGI,Une loi de 2006 encadre l’accès des enfants aux films et aux jeux. PEGI sert de référence.,WIKI_PEGI,bonne
+ES,Espagne,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+PT,Portugal,force_de_loi,PEGI,L’autorité portugaise de classification (IGAC) a adopté PEGI officiellement.,WIKI_PEGI,moyenne
+IT,Italie,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+GR,Grèce,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+CY,Chypre,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+MT,Malte,force_de_loi,PEGI,PEGI est le système légal de classification depuis janvier 2016.,WIKI_PEGI,moyenne
+PL,Pologne,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+CZ,Tchéquie,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+SK,Slovaquie,reconnu_dispense,PEGI,Un jeu classé PEGI est dispensé du système national de classification (JSO).,WIKI_PEGI,bonne
+HU,Hongrie,reconnu_dispense,PEGI,Un jeu classé PEGI 18 est dispensé de l’avertissement légal hongrois réservé aux contenus pour adultes.,WIKI_PEGI,bonne
+SI,Slovénie,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+EE,Estonie,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+LV,Lettonie,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+LT,Lituanie,force_de_loi,PEGI,Les jeux PEGI sont dispensés de la classification nationale. Le code pénal sanctionne les infractions depuis 2010.,WIKI_PEGI,bonne
+HR,Croatie,force_de_loi,PEGI,PEGI est obligatoire par la loi. Une commission nationale valide chaque classification et peut relever l’âge pour le marché croate.,WIKI_PEGI,bonne
+RS,Serbie,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+BA,Bosnie-Herzégovine,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+ME,Monténégro,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+XK,Kosovo,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+MK,Macédoine du Nord,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+AL,Albanie,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+RO,Roumanie,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+BG,Bulgarie,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+UA,Ukraine,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+MD,Moldavie,soutien_sans_loi,PEGI,"PEGI est soutenu officiellement, et le pays siège au Conseil PEGI. Aucune base légale spécifique n’est établie : l’étiquette conseille, elle n’oblige pas.",WIKI_PEGI,moyenne
+BY,Biélorussie,absent,donnée absente,Absente de la liste officielle PEGI dans notre source : aucune conclusion possible.,WIKI_PEGI,sans objet
+RU,Russie,autre_systeme,RARS,"PEGI n’a jamais été reconnu. Depuis 2012, tout jeu doit porter la classification russe.",WIKI_PEGI,bonne
+TR,Turquie,absent,donnée absente,Absente de la liste officielle PEGI dans notre source : aucune conclusion possible.,WIKI_PEGI,sans objet

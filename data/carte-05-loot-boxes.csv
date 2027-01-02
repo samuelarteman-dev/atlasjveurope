@@ -1,0 +1,43 @@
+iso,pays,categorie,membre_ue,concerne_par_projet_ue,explication,sources,fiabilite
+GB,Royaume-Uni,autoregulation,non,non,"Pas de loi. Le secteur s’est engagé sur 11 principes volontaires, et les nouveaux jeux avec loot boxes sont classés PEGI 16 au minimum depuis juin 2026.",FUTURA_2026|TWOBIRDS_PEGI,bonne
+IE,Irlande,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+FR,France,pas_un_jeu_argent,oui,oui,"En 2018, le régulateur des jeux en ligne a refusé de les assimiler à un jeu d’argent, sauf si le gain peut se convertir en argent réel.",WIKI_LOOTBOX|FUTURA_2026|CHAMBERS_DFA,moyenne
+BE,Belgique,interdit,oui,oui,"Depuis avril 2018, la Commission des jeux de hasard classe les loot boxes payantes parmi les jeux d’argent illégaux. Une étude montre que beaucoup de jeux mobiles passent encore entre les mailles.",FOCUSGN_DFA|WIKI_LOOTBOX|FUTURA_2026|CHAMBERS_DFA,bonne
+NL,Pays-Bas,pas_un_jeu_argent,oui,oui,"Le régulateur avait condamné EA à 10 M€ d’amende. Le Conseil d’État a annulé la sanction en mars 2022 : dans FIFA, ce n’est pas un jeu d’argent. Beaucoup d’articles parlent encore d’interdiction générale, ce qui n’est plus exact.",WIKI_LOOTBOX|PROMISE_2026|CHAMBERS_DFA,bonne
+LU,Luxembourg,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+DE,Allemagne,debat,oui,oui,"Depuis 2023, les loot boxes pèsent dans la classification par âge de l’USK. Fin 2025, le Bundesrat a demandé au gouvernement d’aller plus loin, sans effet de loi pour l’instant.",FUTURA_2026|TWOBIRDS_PEGI|CHAMBERS_DFA,moyenne
+AT,Autriche,pas_un_jeu_argent,oui,oui,"Après plusieurs condamnations en première instance, la Cour suprême a tranché le 18 décembre 2025 : les packs de FIFA ne sont pas un jeu d’argent.",PROMISE_2026|FUTURA_2026|CHAMBERS_DFA,bonne
+CH,Suisse,non_verifie,non,non,"Aucune règle nationale vérifiée, et le futur règlement européen ne s’y appliquera pas directement.",aucune source mobilisée,sans objet
+DK,Danemark,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+NO,Norvège,non_verifie,non,non,"Pas de règle nationale vérifiée, mais un rôle moteur : en 2022, son conseil des consommateurs a publié un rapport, soutenu dans 18 pays, sur des pratiques jugées « prédatrices ».",WIKI_LOOTBOX,moyenne
+SE,Suède,attente_ue,oui,oui,"En 2019, le gouvernement a demandé à l’agence de consommation d’examiner la protection des mineurs. Aucune interdiction vérifiée depuis.",WIKI_LOOTBOX|CHAMBERS_DFA,moyenne
+FI,Finlande,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+IS,Islande,non_verifie,non,non,"Aucune règle nationale vérifiée, et le futur règlement européen ne s’y appliquera pas directement.",aucune source mobilisée,sans objet
+ES,Espagne,debat,oui,oui,"Un projet de loi devait interdire les loot boxes aux mineurs. Il est tombé avec la dissolution des Cortes, le 6 octobre 2026.",BOCG_ES|ESTEBAN_ES|CHAMBERS_DFA,bonne
+PT,Portugal,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+IT,Italie,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+GR,Grèce,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+CY,Chypre,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+MT,Malte,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+PL,Pologne,debat,oui,oui,"En 2019, le ministère des Finances jugeait que ce n’était pas un jeu d’argent. Un projet de loi prévoit désormais une licence, un contrôle à 18 ans et des plafonds de dépense.",WIKI_LOOTBOX|FUTURA_2026|CHAMBERS_DFA,moyenne
+CZ,Tchéquie,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+SK,Slovaquie,attente_ue,oui,oui,"En 2023, un cabinet d’avocats classait le pays parmi ceux qui assimilent les loot boxes à un jeu d’argent. Statut actuel à vérifier avant publication.",SIMMONS_2023|CHAMBERS_DFA,moyenne
+HU,Hongrie,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+SI,Slovénie,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+EE,Estonie,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+LV,Lettonie,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+LT,Lituanie,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+HR,Croatie,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+RS,Serbie,non_verifie,non,non,"Aucune règle nationale vérifiée, et le futur règlement européen ne s’y appliquera pas directement.",aucune source mobilisée,sans objet
+BA,Bosnie-Herzégovine,non_verifie,non,non,"Aucune règle nationale vérifiée, et le futur règlement européen ne s’y appliquera pas directement.",aucune source mobilisée,sans objet
+ME,Monténégro,non_verifie,non,non,"Aucune règle nationale vérifiée, et le futur règlement européen ne s’y appliquera pas directement.",aucune source mobilisée,sans objet
+XK,Kosovo,non_verifie,non,non,"Aucune règle nationale vérifiée, et le futur règlement européen ne s’y appliquera pas directement.",aucune source mobilisée,sans objet
+MK,Macédoine du Nord,non_verifie,non,non,"Aucune règle nationale vérifiée, et le futur règlement européen ne s’y appliquera pas directement.",aucune source mobilisée,sans objet
+AL,Albanie,non_verifie,non,non,"Aucune règle nationale vérifiée, et le futur règlement européen ne s’y appliquera pas directement.",aucune source mobilisée,sans objet
+RO,Roumanie,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+BG,Bulgarie,attente_ue,oui,oui,"Aucune règle nationale vérifiée. Le pays serait concerné par le futur règlement européen, qui écarte les mineurs des loot boxes payantes.",CHAMBERS_DFA,bonne
+UA,Ukraine,non_verifie,non,non,"Aucune règle nationale vérifiée, et le futur règlement européen ne s’y appliquera pas directement.",aucune source mobilisée,sans objet
+MD,Moldavie,non_verifie,non,non,"Aucune règle nationale vérifiée, et le futur règlement européen ne s’y appliquera pas directement.",aucune source mobilisée,sans objet
+BY,Biélorussie,non_verifie,non,non,"Aucune règle nationale vérifiée, et le futur règlement européen ne s’y appliquera pas directement.",aucune source mobilisée,sans objet
+RU,Russie,non_verifie,non,non,"Aucune règle nationale vérifiée, et le futur règlement européen ne s’y appliquera pas directement.",aucune source mobilisée,sans objet
+TR,Turquie,non_verifie,non,non,"Aucune règle nationale vérifiée, et le futur règlement européen ne s’y appliquera pas directement.",aucune source mobilisée,sans objet

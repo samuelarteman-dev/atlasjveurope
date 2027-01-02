@@ -1,0 +1,21 @@
+ville,iso,pays,lat,lon,emplois,annee,source
+Istanbul,TR,Turquie,41.01,28.98,9370,2024,EGDF2024
+Varsovie,PL,Pologne,52.23,21.01,6340,2024,EGDF2024
+Londres,GB,Royaume-Uni,51.51,-0.13,5930,2023,EGDF2024
+Stockholm,SE,Suède,59.33,18.07,5900,2024,EGDF2024
+Barcelone,ES,Espagne,41.39,2.17,5360,2024,EGDF2024
+Paris,FR,France,48.86,2.35,5000,2024,EGDF2024
+Oxford-Guildford,GB,Royaume-Uni,51.5,-0.95,4750,2023,EGDF2024
+Manchester-Liverpool,GB,Royaume-Uni,53.45,-2.6,3500,2023,EGDF2024
+Helsinki,FI,Finlande,60.17,24.94,3130,2024,EGDF2024
+Édimbourg,GB,Royaume-Uni,55.95,-3.19,2650,2023,EGDF2024
+Ankara,TR,Turquie,39.93,32.86,2610,2024,EGDF2024
+Belgrade,RS,Serbie,44.79,20.45,2550,2024,EGDF2024
+Royal Leamington Spa,GB,Royaume-Uni,52.29,-1.53,2520,2023,EGDF2024
+Berlin,DE,Allemagne,52.52,13.4,2430,2023,EGDF2024
+Cracovie,PL,Pologne,50.06,19.94,2100,2024,EGDF2024
+Wrocław,PL,Pologne,51.11,17.04,2100,2024,EGDF2024
+Katowice,PL,Pologne,50.26,19.02,2100,2024,EGDF2024
+Copenhague,DK,Danemark,55.68,12.57,1960,2024,EGDF2024
+Hambourg,DE,Allemagne,53.55,9.99,1870,2023,EGDF2024
+Amsterdam,NL,Pays-Bas,52.37,4.9,1790,2024,EGDF2024

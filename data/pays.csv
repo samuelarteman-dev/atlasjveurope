@@ -1,0 +1,43 @@
+iso,nom,zone,zone_nom,membre_ue,population_2025,lat_etiquette,lon_etiquette
+GB,Royaume-Uni,iles,Îles Britanniques,non,69502000,52.9,-1.8
+IE,Irlande,iles,Îles Britanniques,oui,5475422,53.18,-7.96
+FR,France,ouest,Europe de l’Ouest,oui,68997455,46.7,2.4
+BE,Belgique,ouest,Europe de l’Ouest,oui,11919402,50.7,4.63
+NL,Pays-Bas,ouest,Europe de l’Ouest,oui,18087118,52.3,5.6
+LU,Luxembourg,ouest,Europe de l’Ouest,oui,686466,49.76,6.07
+DE,Allemagne,ouest,Europe de l’Ouest,oui,83522129,51.2,10.2
+AT,Autriche,ouest,Europe de l’Ouest,oui,9206585,47.5,14.3
+CH,Suisse,ouest,Europe de l’Ouest,non,9087659,46.91,7.86
+DK,Danemark,nord,Pays nordiques,oui,6009169,56.1,9.3
+NO,Norvège,nord,Pays nordiques,non,5610870,61.2,9.2
+SE,Suède,nord,Pays nordiques,oui,10596620,61.5,15.0
+FI,Finlande,nord,Pays nordiques,oui,5644426,62.6,26.2
+IS,Islande,nord,Pays nordiques,non,391884,65.0,-18.6
+ES,Espagne,sud,Europe du Sud,oui,49359198,40.1,-3.8
+PT,Portugal,sud,Europe du Sud,oui,11405627,39.7,-8.1
+IT,Italie,sud,Europe du Sud,oui,58943146,43.2,12.2
+GR,Grèce,sud,Europe du Sud,oui,10369461,39.4,22.2
+CY,Chypre,sud,Europe du Sud,oui,1370754,35.0,33.1
+MT,Malte,sud,Europe du Sud,oui,581252,35.9,14.4
+PL,Pologne,centre,Europe centrale et baltique,oui,36415130,52.1,19.3
+CZ,Tchéquie,centre,Europe centrale et baltique,oui,10912670,49.87,14.61
+SK,Slovaquie,centre,Europe centrale et baltique,oui,5414429,48.77,19.24
+HU,Hongrie,centre,Europe centrale et baltique,oui,9513965,47.14,19.43
+SI,Slovénie,centre,Europe centrale et baltique,oui,2132979,46.06,14.84
+EE,Estonie,centre,Europe centrale et baltique,oui,1365370,58.7,25.8
+LV,Lettonie,centre,Europe centrale et baltique,oui,1852831,56.8,25.3
+LT,Lituanie,centre,Europe centrale et baltique,oui,2889128,55.25,23.87
+HR,Croatie,balkans,Balkans,oui,3874993,45.5,15.9
+RS,Serbie,balkans,Balkans,non,6549901,44.18,20.75
+BA,Bosnie-Herzégovine,balkans,Balkans,non,3140095,44.15,17.88
+ME,Monténégro,balkans,Balkans,non,623115,42.81,19.2
+XK,Kosovo,balkans,Balkans,non,1583956,42.57,20.87
+MK,Macédoine du Nord,balkans,Balkans,non,1820509,41.6,21.68
+AL,Albanie,balkans,Balkans,non,2349622,40.78,20.09
+RO,Roumanie,balkans,Balkans,oui,19042237,45.85,24.97
+BG,Bulgarie,balkans,Balkans,oui,6430284,42.63,25.2
+UA,Ukraine,est,Est et mer Noire,non,38980376,49.0,31.3
+MD,Moldavie,est,Est et mer Noire,non,2377108,47.26,28.57
+BY,Biélorussie,est,Est et mer Noire,non,9082690,53.59,28.03
+RU,Russie,est,Est et mer Noire,non,143513328,56.5,37.5
+TR,Turquie,est,Est et mer Noire,non,85878556,39.2,33.0

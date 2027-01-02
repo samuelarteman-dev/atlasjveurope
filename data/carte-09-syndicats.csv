@@ -1,0 +1,43 @@
+iso,pays,categorie,actions_recensees,dont_greves,suppressions_de_postes_recensees_depuis_2022,explication,sources,fiabilite
+GB,Royaume-Uni,syndicat_metier,23,0,1233,"L’IWGB a sa branche jeu vidéo depuis 2018. Son dossier du moment : faire reconnaître le syndicat chez Rockstar, après le licenciement de salariés syndiqués fin 2025. La base recense aussi 1 233 suppressions de postes depuis 2022.",GWS,bonne
+IE,Irlande,syndicat_metier,5,1,55,"Game Workers Unite est rattaché au syndicat FSU depuis 2019. Et la plus ancienne grève européenne de la base est irlandaise : Atari, Limerick, 1985.",GWS,bonne
+FR,France,syndicat_metier,36,18,218,"Le STJV, né en 2017, est le syndicat le plus actif de la base. Il a organisé la première grève générale du secteur en février 2025, avec environ 2 000 grévistes selon lui. La base recense aussi 218 suppressions de postes depuis 2022.",GWS|STJV_GG25,bonne
+BE,Belgique,rien_recense,0,0,8,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+NL,Pays-Bas,rien_recense,0,0,87,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+LU,Luxembourg,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+DE,Allemagne,section_confederation,5,1,238,"ver.di anime une table ronde du jeu vidéo. Ici, le terrain de jeu favori reste le comité d’entreprise. La base recense aussi 238 suppressions de postes depuis 2022.",GWS|ARABIANPOST_UNIONS,bonne
+AT,Autriche,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+CH,Suisse,rien_recense,0,0,15,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+DK,Danemark,section_confederation,1,0,75,Une initiative intersyndicale dédiée au jeu vidéo existe depuis février 2024.,GWS,bonne
+NO,Norvège,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+SE,Suède,accords_collectifs,7,0,1096,"Pas de syndicat propre au jeu vidéo : les syndicats généralistes négocient. Paradox en 2020, Avalanche en 2024, King en septembre 2026. La base recense aussi 1 096 suppressions de postes depuis 2022.",GWS|THISISDELIGHTFUL_KING,bonne
+FI,Finlande,syndicat_metier,2,0,33,"Game Makers of Finland défend les métiers du jeu depuis 2017, dans un pays où la négociation collective est la norme.",GWS,bonne
+IS,Islande,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+ES,Espagne,section_confederation,13,3,45,"La CGT a créé CSVI en janvier 2024. Depuis, les sections s’enchaînent : Ubisoft, EA, King, Blizzard.",GWS|ARABIANPOST_UNIONS,bonne
+PT,Portugal,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+IT,Italie,section_confederation,3,2,130,"La FIOM-CGIL, syndicat de la métallurgie, représente aussi le jeu vidéo. Les équipes milanaises d’Ubisoft ont suivi les grèves de 2024 et de 2026. La base recense aussi 130 suppressions de postes depuis 2022.",GWS|ARABIANPOST_UNIONS,bonne
+GR,Grèce,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+CY,Chypre,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+MT,Malte,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+PL,Pologne,syndicat_metier,9,0,250,"Un syndicat national existe depuis 2023, avec des sections chez CD Projekt, 11 bit, Techland et GOG. Il revendiquait plus de 300 membres début 2025. La base recense aussi 250 suppressions de postes depuis 2022.",GWS,bonne
+CZ,Tchéquie,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+SK,Slovaquie,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+HU,Hongrie,rien_recense,0,0,132,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien. La base recense aussi 132 suppressions de postes depuis 2022.,GWS,sans objet
+SI,Slovénie,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+EE,Estonie,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+LV,Lettonie,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+LT,Lituanie,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+HR,Croatie,accords_collectifs,2,0,0,"Un seul cas, mais historique : en 2022, le studio Gamechuck signe le premier accord collectif du jeu vidéo croate.",GWS,bonne
+RS,Serbie,rien_recense,0,0,20,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+BA,Bosnie-Herzégovine,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+ME,Monténégro,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+XK,Kosovo,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+MK,Macédoine du Nord,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+AL,Albanie,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+RO,Roumanie,rien_recense,0,0,136,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien. La base recense aussi 136 suppressions de postes depuis 2022.,GWS,sans objet
+BG,Bulgarie,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+UA,Ukraine,rien_recense,0,0,79,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+MD,Moldavie,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet
+BY,Biélorussie,rien_recense,0,0,350,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien. La base recense aussi 350 suppressions de postes depuis 2022.,GWS,sans objet
+RU,Russie,rien_recense,0,0,1150,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien. La base recense aussi 1 150 suppressions de postes depuis 2022.,GWS,sans objet
+TR,Turquie,rien_recense,0,0,0,Aucun syndicat ni mouvement de salariés du jeu vidéo recensé dans nos sources. La base est participative : l’absence de cas ne prouve rien.,GWS,sans objet

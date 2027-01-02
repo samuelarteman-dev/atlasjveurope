@@ -1,0 +1,25 @@
+iso,pays,jeu,annee,fin,decideur,motif,statut,note,sources,fiabilite
+DE,Allemagne,KZ Manager,1990,non levé,décision de justice,symboles,en vigueur selon la dernière liste publiée (2022),Tribunal de Neu-Ulm. Jeu néonazi saisi pour incitation à la haine.,WIKI_BANNED,bonne
+DE,Allemagne,Manhunt,2004,non levé,décision de justice,violence,en vigueur selon la dernière liste publiée (2022),Tribunal de Munich. Saisi au titre de l’article 131 du code pénal.,WIKI_BANNED,bonne
+DE,Allemagne,Scarface: The World Is Yours,2007,non levé,décision de justice,violence,en vigueur selon la dernière liste publiée (2022),Tribunal de Munich. Une version censurée est sortie.,WIKI_BANNED,bonne
+DE,Allemagne,Condemned: Criminal Origins,2008,non levé,décision de justice,violence,en vigueur selon la dernière liste publiée (2022),Tribunal de Munich. Saisi au titre de l’article 131 du code pénal.,WIKI_BANNED,bonne
+DE,Allemagne,Condemned 2: Bloodshot,2008,non levé,décision de justice,violence,en vigueur selon la dernière liste publiée (2022),Tribunal de Munich. Saisi au titre de l’article 131 du code pénal.,WIKI_BANNED,bonne
+DE,Allemagne,Soldier of Fortune: Payback,2008,non levé,décision de justice,violence,en vigueur selon la dernière liste publiée (2022),Tribunal d’Amberg. Une version censurée est sortie.,WIKI_BANNED,bonne
+DE,Allemagne,Manhunt 2,2010,non levé,décision de justice,violence,en vigueur selon la dernière liste publiée (2022),Tribunal de Munich. Saisi au titre de l’article 131 du code pénal.,WIKI_BANNED,bonne
+DE,Allemagne,Silent Hill: Homecoming,2010,non levé,décision de justice,violence,en vigueur selon la dernière liste publiée (2022),Tribunal de Francfort. Une version censurée est sortie.,WIKI_BANNED,bonne
+DE,Allemagne,Wolfenstein (2009),2010,non levé,décision de justice,symboles,en vigueur selon la dernière liste publiée (2022),Tribunal de Detmold. Saisi pour croix gammées et violence. La version censurée en avait oublié une.,WIKI_BANNED,bonne
+GB,Royaume-Uni,Carmageddon,1997,levé en appel,autorité de classification,violence,levé,"Refusé dans sa version intégrale, puis autorisé en appel.",WIKI_BANNED,moyenne
+GB,Royaume-Uni,Manhunt 2,2007,2008,autorité de classification,violence,levé,"Refusé deux fois par le BBFC, puis autorisé en appel dans une version modifiée.",WIKI_BANNED,bonne
+GB,Royaume-Uni,Omega Labyrinth Z,2018,non levé,autorité de classification,sexe,en vigueur,Refusé pour des scènes sexuelles avec des personnages d’apparence mineure.,WIKI_BANNED,bonne
+GB,Royaume-Uni,Fursan al-Aqsa,2024,non levé,police antiterroriste,politique,en vigueur,Retiré de Steam au Royaume-Uni à la demande de la police antiterroriste.,WIKI_BANNED,bonne
+IE,Irlande,Manhunt 2,2007,"levé, année à préciser",autorité de classification,violence,levé,"Première interdiction d’un jeu par l’autorité irlandaise, levée ensuite.",WIKI_BANNED,moyenne
+BE,Belgique,Jeux à loot boxes payantes,2018,non levé,autorité de régulation,argent,en vigueur,"Plusieurs éditeurs ont retiré leurs jeux ou leurs loot boxes du marché belge, dont Mario Kart Tour.",WIKI_BANNED|WIKI_LOOTBOX,bonne
+GR,Grèce,Tous les jeux électroniques dans les lieux publics,2002,2011,loi,argent,levé,La loi 3037/2002 visait les paris illégaux. Elle a été abrogée en 2011.,WIKI_BANNED,bonne
+RU,Russie,For Freedom Ichkeriya: BAMUT,2011,non levé,décision de justice,politique,en vigueur,Inscrit sur la liste fédérale des contenus extrémistes. Le jeu met en scène la guerre de Tchétchénie.,WIKI_BANNED,bonne
+RU,Russie,S.T.A.L.K.E.R. 2,2025,non levé,parquet général,politique,en vigueur,Le studio ukrainien GSC est déclaré « organisation indésirable » en novembre 2025. Acheter le jeu peut exposer à des poursuites.,WIKI_BANNED,bonne
+RU,Russie,Roblox,2025,2026,régulateur des médias,morale,levé,"Bloqué le 3 décembre 2025 pour « propagande LGBT » et contenus extrémistes, rouvert le 10 juin 2026 après une vague de plaintes d’enfants et de parents.",REUTERS_ROBLOX|STAR_ROBLOX,bonne
+RU,Russie,Schedule I,2025,non levé,retrait par l’éditeur,morale,retrait volontaire,Retiré de Steam en Russie après l’ouverture d’une enquête du régulateur. Le jeu parle de trafic de drogue.,WIKI_BANNED,moyenne
+RU,Russie,Tell Me Why,2020,non levé,retrait par l’éditeur,morale,retrait volontaire,Microsoft n’a pas sorti le jeu en Russie : un des héros est transgenre.,WIKI_BANNED,moyenne
+TR,Turquie,Roblox,2024,2026,décision de justice,enfants,levé,"Bloqué le 7 août 2024 au nom de la protection des enfants, rouvert le 18 juin 2026 après 680 jours.",GAMERMARKT_TR|TURKIYETODAY,bonne
+UA,Ukraine,Mortal Kombat 11,2019,non levé,retrait par l’éditeur,symboles,retrait volontaire,Warner Bros a annulé la sortie pour ne pas enfreindre la loi sur les symboles communistes. Ce n’est pas une interdiction d’État.,KYIVPOST_MK11,bonne
+IT,Italie,Rule of Rose,2006,sans objet,aucune décision,violence,jamais interdit,Le maire de Rome réclame l’interdiction après un article de presse. Elle n’a jamais eu lieu.,WIKI_BANNED,bonne

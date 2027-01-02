@@ -1,0 +1,914 @@
+{
+  "titre": "Qui contrôle le jeu vidéo en Europe ?",
+  "sous_titre": "Atlas politique en dix cartes",
+  "date_donnees": "2027-01-01",
+  "introduction": "Le jeu vidéo est partout en Europe, mais pas de la même façon. Ici un État le finance, là un tribunal le saisit, ailleurs un fonds souverain le rachète. Dix cartes pour suivre l’argent, la loi et les gens.",
+  "parties": [
+    {
+      "nom": "L’argent",
+      "cartes": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "nom": "La loi",
+      "cartes": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "nom": "Les gens",
+      "cartes": [
+        8,
+        9,
+        10
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "iles",
+      "nom": "Îles Britanniques",
+      "pays": [
+        "GB",
+        "IE"
+      ]
+    },
+    {
+      "id": "ouest",
+      "nom": "Europe de l’Ouest",
+      "pays": [
+        "FR",
+        "BE",
+        "NL",
+        "LU",
+        "DE",
+        "AT",
+        "CH"
+      ]
+    },
+    {
+      "id": "nord",
+      "nom": "Pays nordiques",
+      "pays": [
+        "DK",
+        "NO",
+        "SE",
+        "FI",
+        "IS"
+      ]
+    },
+    {
+      "id": "sud",
+      "nom": "Europe du Sud",
+      "pays": [
+        "ES",
+        "PT",
+        "IT",
+        "GR",
+        "CY",
+        "MT"
+      ]
+    },
+    {
+      "id": "centre",
+      "nom": "Europe centrale et baltique",
+      "pays": [
+        "PL",
+        "CZ",
+        "SK",
+        "HU",
+        "SI",
+        "EE",
+        "LV",
+        "LT"
+      ]
+    },
+    {
+      "id": "balkans",
+      "nom": "Balkans",
+      "pays": [
+        "HR",
+        "RS",
+        "BA",
+        "ME",
+        "XK",
+        "MK",
+        "AL",
+        "RO",
+        "BG"
+      ]
+    },
+    {
+      "id": "est",
+      "nom": "Est et mer Noire",
+      "pays": [
+        "UA",
+        "MD",
+        "BY",
+        "RU",
+        "TR"
+      ]
+    }
+  ],
+  "avertissement_frontieres": "Les frontières suivent le point de vue français de Natural Earth : Crimée en Ukraine, Kosovo distinct de la Serbie, Chypre en un seul pays. Un tracé n’est pas un jugement, mais c’est un choix, et il est affiché.",
+  "cartes": [
+    {
+      "id": 1,
+      "slug": "aides",
+      "partie": "L’argent",
+      "titre": "Qui paie ?",
+      "sous_titre": "Aides publiques à la production de jeux, 2024",
+      "chapeau": "Crédit d’impôt, subvention, prêt : en Europe, l’argent public du jeu vidéo change de forme à chaque frontière. Et le champion des studios, la Suède, s’en passe côté culture.",
+      "a_retenir": [
+        "Cinq pays offrent un avantage fiscal dédié au jeu : France, Belgique, Italie, Royaume-Uni et Irlande.",
+        "Six pays n’ont aucune aide culturelle à la production : Suède, Portugal, Roumanie, Lettonie, Islande et Biélorussie.",
+        "Depuis le 1er janvier 2027, les règles européennes d’aides d’État couvrent le jeu vidéo, avec un plafond de 22 M€ par régime et par an selon l’EGDF."
+      ],
+      "type": "choroplèthe par catégories",
+      "champ_couleur": "categorie",
+      "accent": "#0b6fc4",
+      "legende": [
+        {
+          "id": "fiscal_dedie",
+          "libelle": "Avantage fiscal dédié au jeu",
+          "couleur": "#691db0",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "subvention_dediee",
+          "libelle": "Aide dédiée, sans avantage fiscal dédié",
+          "couleur": "#0f92f7",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "generale",
+          "libelle": "Aides générales seulement",
+          "couleur": "#08d2a7",
+          "motif": "points",
+          "definition": ""
+        },
+        {
+          "id": "aucune",
+          "libelle": "Aucune aide culturelle à la production",
+          "couleur": "#932415",
+          "motif": "rayures",
+          "definition": ""
+        },
+        {
+          "id": "absent",
+          "libelle": "Donnée absente",
+          "couleur": "#D5DBE3",
+          "motif": "hachures",
+          "definition": ""
+        }
+      ],
+      "lecture": "La couleur montre le type d’aide le plus avancé. La fiche pays détaille production, recherche et création de studio.",
+      "methode": "Classement établi à partir des tableaux d’aides du rapport EGDF 2024. L’Irlande a été reclassée : son crédit d’impôt est bien réservé au jeu numérique.",
+      "limites": "Le tableau dit si une aide existe, pas combien elle verse. Les treize pays en gris sont absents du tableau.",
+      "sources": [
+        "EGDF2024",
+        "CMS_CIJV",
+        "EURLEX_BE",
+        "MOORE",
+        "TALKESPORT_GBER"
+      ],
+      "fichier_pays": "carte-01-aides.csv",
+      "zones": {
+        "iles": "Deux pays, deux champions du crédit d’impôt : 34 % au Royaume-Uni, 32 % en Irlande. La concurrence se joue entre voisins.",
+        "ouest": "La zone la mieux dotée. France et Belgique misent sur l’avantage fiscal, Allemagne et Pays-Bas sur la subvention dédiée. L’Autriche s’en tient aux aides générales.",
+        "nord": "Le grand écart. Danemark et Norvège financent le jeu comme un bien culturel. Suède et Islande n’ont aucune aide culturelle à la production.",
+        "sud": "Chacun sa recette : crédit d’impôt en Italie, remboursement de dépenses en Grèce, mélange de subventions, de prêts et de fonds propres en Espagne. Au Portugal, rien côté culture.",
+        "centre": "La Pologne finance le jeu avec une enveloppe dédiée. Ailleurs, les studios passent par des guichets ouverts à tous. La Lettonie ferme la marche.",
+        "balkans": "La Croatie sort du lot avec deux programmes dédiés. La Roumanie coche « aucune aide » partout, malgré 6 100 emplois dans le secteur.",
+        "est": "La Turquie soutient surtout l’innovation et la création d’entreprise. Pour l’Ukraine, la Moldavie et la Russie, la source ne dit rien."
+      }
+    },
+    {
+      "id": 2,
+      "slug": "economie",
+      "partie": "L’argent",
+      "titre": "Chypre devant la France",
+      "sous_titre": "Chiffre d’affaires, emplois et studios, 2024",
+      "chapeau": "Sur le papier, la première industrie du jeu vidéo de l’UE est à Chypre. Le chiffre d’affaires suit les sièges sociaux, pas les joueurs.",
+      "a_retenir": [
+        "Chypre déclare 4,35 Md€, devant la France (4,21) et l’Allemagne (3,73).",
+        "Un emploi chypriote pèse environ un million d’euros, soit près de douze fois un emploi polonais.",
+        "Istanbul est le premier pôle d’emploi recensé en Europe, devant Varsovie et Londres."
+      ],
+      "type": "cercles proportionnels sur choroplèthe séquentielle",
+      "champ_couleur": "ca_par_emploi_keur",
+      "champ_taille": "chiffre_affaires_meur",
+      "accent": "#b3541e",
+      "legende": [
+        {
+          "id": "0-75",
+          "libelle": "moins de 75 k€ par emploi",
+          "couleur": "#fde3cc",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "75-150",
+          "libelle": "75 à 149 k€",
+          "couleur": "#f9bd8b",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "150-300",
+          "libelle": "150 à 299 k€",
+          "couleur": "#ef8f4a",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "300-600",
+          "libelle": "300 à 599 k€",
+          "couleur": "#c45f1f",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "600+",
+          "libelle": "600 k€ et plus",
+          "couleur": "#7f3408",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "absent",
+          "libelle": "Donnée absente",
+          "couleur": "#D5DBE3",
+          "motif": "hachures",
+          "definition": ""
+        }
+      ],
+      "lecture": "La taille du cercle montre le chiffre d’affaires, la couleur du pays ce que pèse chaque emploi. Une bascule affiche les vingt premiers pôles urbains.",
+      "methode": "Chiffres 2024 du rapport EGDF, graphiques des pages 7 à 11. Irlande, Grèce et Slovénie : chiffres 2023 des pages pays. Le ratio par emploi est calculé pour cet atlas.",
+      "limites": "Il s’agit du chiffre d’affaires des entreprises enregistrées dans le pays, pas des dépenses des joueurs. Certains pays comptent par enquête, d’autres par registre.",
+      "sources": [
+        "EGDF2024",
+        "GAME_DE"
+      ],
+      "fichier_pays": "carte-02-economie.csv",
+      "zones": {
+        "iles": "Le Royaume-Uni est le premier employeur du continent, avec 28 516 personnes et 2 148 studios. Son chiffre d’affaires manque dans la source.",
+        "ouest": "France et Allemagne jouent dans la même cour : autour de 4 Md€ et 12 000 emplois chacune. Les Pays-Bas suivent de loin.",
+        "nord": "Chypre mise à part, c’est ici que chaque emploi pèse le plus lourd : 750 000 € par personne en Finlande, 350 000 € en Suède.",
+        "sud": "Chypre écrase tout : 4,35 Md€, soit environ un million d’euros par emploi. L’Espagne suit avec 1,46 Md€, loin devant l’Italie et le Portugal.",
+        "centre": "La Pologne aligne 14 929 emplois, record de l’UE, mais seulement 87 000 € par personne. Une usine à talents plus qu’un coffre-fort.",
+        "balkans": "Beaucoup de bras, peu de chiffre d’affaires sur place. Roumanie et Serbie cumulent 10 600 emplois pour 557 M€.",
+        "est": "La Turquie pèse 3,5 Md€ et 14 918 emplois. Istanbul est le premier pôle recensé en Europe, devant Varsovie, Londres et Stockholm."
+      }
+    },
+    {
+      "id": 3,
+      "slug": "proprietaires",
+      "partie": "L’argent",
+      "titre": "À qui appartiennent nos studios ?",
+      "sous_titre": "Une sélection de 70 entreprises, situation au 1er janvier 2027",
+      "chapeau": "Les jeux portent un accent suédois, polonais ou français. Les comptes remontent à Shenzhen, Tokyo, Redmond et, depuis août 2026, Riyad.",
+      "a_retenir": [
+        "Le rachat d’EA par un consortium mené par le fonds saoudien PIF, bouclé le 4 août 2026, a fait passer DICE, Criterion et Codemasters sous contrôle saoudien.",
+        "Dans cette sélection, Tencent est présent dans 17 entreprises de 9 pays.",
+        "Le mouvement inverse existe : l’islandais Fenris Creations, ex-CCP Games, s’est racheté en mai 2026."
+      ],
+      "type": "points par studio",
+      "champ_couleur": "origine",
+      "accent": "#691db0",
+      "fichier_points": "carte-03-studios.csv",
+      "legende": [
+        {
+          "id": "chine",
+          "libelle": "Chine",
+          "couleur": "#932415",
+          "motif": "cercle",
+          "definition": ""
+        },
+        {
+          "id": "etats_unis",
+          "libelle": "États-Unis",
+          "couleur": "#0f92f7",
+          "motif": "carré",
+          "definition": ""
+        },
+        {
+          "id": "arabie_saoudite",
+          "libelle": "Arabie saoudite",
+          "couleur": "#08d2a7",
+          "motif": "triangle",
+          "definition": ""
+        },
+        {
+          "id": "japon",
+          "libelle": "Japon",
+          "couleur": "#d740a2",
+          "motif": "losange",
+          "definition": ""
+        },
+        {
+          "id": "europe",
+          "libelle": "Groupe européen",
+          "couleur": "#b7852a",
+          "motif": "étoile",
+          "definition": ""
+        },
+        {
+          "id": "independant",
+          "libelle": "Indépendant",
+          "couleur": "#691db0",
+          "motif": "croix",
+          "definition": ""
+        }
+      ],
+      "lecture": "Un point par entreprise. La couleur et la forme indiquent l’origine du propriétaire, un contour seul signale une part minoritaire.",
+      "methode": "Sélection de grands noms, pas un recensement. Chaque ligne a sa source et son niveau de fiabilité.",
+      "limites": "La sélection surreprésente les studios connus. Larian (Belgique) manque, faute de source vérifiée sur son capital.",
+      "sources": [
+        "WIKI_TENCENT",
+        "WIKI_XBOX",
+        "WIKI_PLAYSTATION",
+        "WIKI_TAKETWO",
+        "WIKI_EMBRACER",
+        "WIKI_STILLFRONT",
+        "WIKI_SEGA",
+        "WIKI_SAVVY",
+        "EA_2026",
+        "NAAVIK_2026",
+        "ARKANE_2026",
+        "KOTAKU_2026"
+      ],
+      "fichier_pays": "carte-03-proprietaires.csv",
+      "zones": {
+        "iles": "Sony, Sega, Microsoft, Take-Two, Tencent et le fonds saoudien se partagent les grands noms britanniques. Ninja Theory n’a pas survécu à 2026.",
+        "ouest": "Paris regarde vers la Chine : Tencent chez Don’t Nod et dans Vantage Studios (Ubisoft), NetEase chez Quantic Dream. Fin décembre 2026, Microsoft cherchait encore à céder Arkane Lyon.",
+        "nord": "Le terrain de chasse favori des géants. Mais la Suède a aussi ses ogres : Embracer, Stillfront et Modern Times Group achètent dans toute l’Europe.",
+        "sud": "Peu de grands noms dans la sélection, et des propriétaires surtout européens. L’exception est Social Point, à Barcelone, passé chez l’américain Take-Two.",
+        "centre": "Techland est chez Tencent, Warhorse et Flying Wild Hog chez Embracer. CD Projekt et SCS Software restent indépendants.",
+        "balkans": "Belgrade travaille pour New York (Nordeus chez Take-Two), Bucarest pour Riyad via EA. Zagreb et Sofia dépendent de groupes suédois.",
+        "est": "Istanbul est la cible du moment : Peak et Rollic chez Take-Two, Loom Games chez Scopely, donc chez le fonds saoudien. En Ukraine, GSC appartient à un homme d’affaires du pays."
+      }
+    },
+    {
+      "id": 4,
+      "slug": "exode",
+      "partie": "L’argent",
+      "titre": "L’exode de l’Est",
+      "sous_titre": "Sièges et équipes déplacés, 2011-2022",
+      "chapeau": "La guerre a redessiné la carte du jeu vidéo. En quelques mois, des studios entiers ont quitté Minsk, Moscou ou Kyiv pour Limassol, Belgrade et Varsovie.",
+      "a_retenir": [
+        "Playrix a déplacé 1 500 salariés russes vers sept pays.",
+        "Chypre était déjà une base avant la guerre : Wargaming y a son siège depuis 2011.",
+        "Dès mars 2022, 17,8 % des professionnels russes interrogés en ligne étaient partis."
+      ],
+      "type": "carte de flux",
+      "champ_couleur": "origine",
+      "accent": "#0d7d74",
+      "fichier_points": "carte-04-mouvements.csv",
+      "legende": [
+        {
+          "id": "russie_bielorussie",
+          "libelle": "Départ de Russie ou de Biélorussie",
+          "couleur": "#932415",
+          "motif": "trait plein",
+          "definition": ""
+        },
+        {
+          "id": "ukraine",
+          "libelle": "Départ d’Ukraine",
+          "couleur": "#0f92f7",
+          "motif": "trait plein",
+          "definition": ""
+        },
+        {
+          "id": "avant_2022",
+          "libelle": "Mouvement antérieur à 2022",
+          "couleur": "#14213D",
+          "motif": "trait pointillé",
+          "definition": ""
+        }
+      ],
+      "lecture": "Une flèche par mouvement documenté. Un même groupe peut en avoir plusieurs, car ses équipes se sont dispersées.",
+      "methode": "Annonces d’entreprises et presse spécialisée. Le sondage WN Hub (426 réponses, mars 2022) est affiché à part, jamais mélangé aux flèches.",
+      "limites": "Ce sont des cas documentés, pas une statistique. L’épaisseur des flèches ne code rien : les effectifs par destination ne sont pas publics.",
+      "sources": [
+        "WIKI_WARGAMING",
+        "WIKI_PLAYRIX",
+        "MOBILEGAMER_PLAYRIX",
+        "WIKI_GDEV",
+        "WIKI_GAIJIN",
+        "WIKI_GSC",
+        "GAMESBEAT_TGF",
+        "PGBIZ_UA",
+        "WNHUB_2022"
+      ],
+      "fichier_pays": "carte-04-exode.csv",
+      "zones": {
+        "iles": "Playrix, né à Vologda, a son siège à Dublin. L’Irlande fait partie des sept pays d’accueil de ses équipes russes.",
+        "ouest": "Peu de mouvements directs recensés. Ubisoft a transféré des équipes ukrainiennes vers ses studios allemands et français.",
+        "nord": "Un flux discret : la Suède a reçu des équipes ukrainiennes d’Ubisoft.",
+        "sud": "Chypre est la grande gagnante. Wargaming y est depuis 2011, Nexters, Playrix et G5 y ont renforcé leurs équipes en 2022.",
+        "centre": "Prague accueille une partie de GSC, Varsovie les équipes de plusieurs studios ukrainiens, Budapest le siège de Gaijin.",
+        "balkans": "Belgrade devient un refuge : Wargaming y ouvre un studio, Playrix y déplace des équipes. Monténégro, Roumanie et Bulgarie prennent leur part.",
+        "est": "Le point de départ. Russie et Biélorussie perdent leurs grands studios, l’Ukraine déplace une partie de ses équipes. Turquie, Arménie et Géorgie sont les premières étapes."
+      }
+    },
+    {
+      "id": 5,
+      "slug": "loot-boxes",
+      "partie": "La loi",
+      "titre": "Loot boxes : casino ou pas ?",
+      "sous_titre": "Statut juridique au 1er janvier 2027",
+      "chapeau": "Même coffre, même hasard, même carte bancaire. À Anvers, c’est un jeu d’argent illégal. À Rotterdam, non.",
+      "a_retenir": [
+        "La Belgique est le seul pays de l’atlas où l’interdiction est vérifiée.",
+        "Aux Pays-Bas (2022) et en Autriche (2025), la plus haute juridiction compétente a jugé que les packs de FIFA ne sont pas un jeu d’argent.",
+        "Le 11 novembre 2026, la Commission européenne a proposé d’écarter les mineurs des loot boxes payantes. Ce n’est pas encore une loi."
+      ],
+      "type": "choroplèthe par catégories",
+      "champ_couleur": "categorie",
+      "accent": "#932415",
+      "legende": [
+        {
+          "id": "interdit",
+          "libelle": "Assimilées à un jeu d’argent illégal",
+          "couleur": "#932415",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "debat",
+          "libelle": "Encadrement débattu ou projet de loi",
+          "couleur": "#b7852a",
+          "motif": "points",
+          "definition": ""
+        },
+        {
+          "id": "pas_un_jeu_argent",
+          "libelle": "Écartées du droit des jeux d’argent",
+          "couleur": "#08d2a7",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "autoregulation",
+          "libelle": "Autorégulation du secteur",
+          "couleur": "#0f92f7",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "attente_ue",
+          "libelle": "UE : pas de règle nationale vérifiée",
+          "couleur": "#F6E6B4",
+          "motif": "rayures",
+          "definition": ""
+        },
+        {
+          "id": "non_verifie",
+          "libelle": "Hors UE : non vérifié",
+          "couleur": "#D5DBE3",
+          "motif": "hachures",
+          "definition": ""
+        }
+      ],
+      "lecture": "La couleur montre la position nationale. Un liseré marque les pays visés par le projet de règlement européen.",
+      "methode": "Décisions de justice, textes officiels et analyses d’avocats. Chaque fiche donne la date de la dernière décision connue.",
+      "limites": "Une décision sur FIFA ne vaut pas pour tous les jeux. Ce contenu informe, il ne remplace pas un avis juridique.",
+      "sources": [
+        "CHAMBERS_DFA",
+        "FOCUSGN_DFA",
+        "FUTURA_2026",
+        "PROMISE_2026",
+        "WIKI_LOOTBOX",
+        "BOCG_ES",
+        "ESTEBAN_ES",
+        "SIMMONS_2023",
+        "TWOBIRDS_PEGI"
+      ],
+      "fichier_pays": "carte-05-loot-boxes.csv",
+      "zones": {
+        "iles": "Le Royaume-Uni laisse le secteur s’autoréguler, avec 11 principes volontaires. Pour l’Irlande, tout dépend du futur règlement européen.",
+        "ouest": "Les juges ne sont pas d’accord. La Belgique interdit depuis 2018, mais la justice néerlandaise (2022) et autrichienne (2025) a donné raison à FIFA. L’Allemagne agit sur l’âge, la France surveille la revente.",
+        "nord": "Aucune interdiction vérifiée. La Norvège et la Suède ont agi par la protection des consommateurs, pas par le droit des jeux d’argent.",
+        "sud": "L’Espagne voulait bannir les loot boxes pour les mineurs. Le projet de loi est mort avec la dissolution du 6 octobre 2026.",
+        "centre": "En Pologne, le ministère disait non en 2019, un projet de loi dit presque oui aujourd’hui : licence, contrôle à 18 ans, plafonds de dépense. En Slovaquie, le statut reste à vérifier.",
+        "balkans": "Aucune règle nationale vérifiée. Croatie, Roumanie et Bulgarie dépendent du futur règlement européen, les autres pays restent en dehors.",
+        "est": "Aucune règle nationale vérifiée, et pas de règlement européen en vue de ce côté de la frontière."
+      }
+    },
+    {
+      "id": 6,
+      "slug": "age",
+      "partie": "La loi",
+      "titre": "Qui décide de l’âge ?",
+      "sous_titre": "Classification PEGI et force légale",
+      "chapeau": "Le même « 18 » sur la boîte n’a pas le même poids partout : loi à Londres, conseil à Madrid, sans valeur à Berlin.",
+      "a_retenir": [
+        "PEGI sert dans 38 pays, mais sa force légale varie d’une frontière à l’autre.",
+        "L’Allemagne et la Russie ont leur propre système. L’Autriche change de règle d’un Land à l’autre.",
+        "Depuis juin 2026, tout nouveau jeu avec des loot boxes payantes est classé PEGI 16 au minimum. Steam et iOS n’affichent pas PEGI."
+      ],
+      "type": "choroplèthe par catégories",
+      "champ_couleur": "categorie",
+      "accent": "#8a5d0a",
+      "legende": [
+        {
+          "id": "force_de_loi",
+          "libelle": "Âge contrôlé par la loi",
+          "couleur": "#691db0",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "reconnu_dispense",
+          "libelle": "PEGI intégré au droit national",
+          "couleur": "#0f92f7",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "soutien_sans_loi",
+          "libelle": "Soutien officiel, sans base légale établie",
+          "couleur": "#08d2a7",
+          "motif": "points",
+          "definition": ""
+        },
+        {
+          "id": "selon_region",
+          "libelle": "Règles différentes selon la région",
+          "couleur": "#d740a2",
+          "motif": "rayures",
+          "definition": ""
+        },
+        {
+          "id": "autre_systeme",
+          "libelle": "Autre système",
+          "couleur": "#932415",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "absent",
+          "libelle": "Donnée absente",
+          "couleur": "#D5DBE3",
+          "motif": "hachures",
+          "definition": ""
+        }
+      ],
+      "lecture": "La couleur montre le poids juridique de l’étiquette d’âge.",
+      "methode": "Statuts nationaux compilés par Wikipédia à partir de textes de loi et du site PEGI, recoupés avec des analyses d’avocats.",
+      "limites": "Plusieurs lignes « sans base légale » n’ont pas de source primaire. Elles portent la mention fiabilité moyenne : à confirmer avant publication.",
+      "sources": [
+        "WIKI_PEGI",
+        "PEGI_BIK",
+        "TWOBIRDS_PEGI",
+        "VGC_PEGI"
+      ],
+      "fichier_pays": "carte-06-age.csv",
+      "zones": {
+        "iles": "Au Royaume-Uni, PEGI a force de loi depuis 2012. L’Irlande s’appuie sur PEGI mais garde le droit d’interdire un titre.",
+        "ouest": "L’Allemagne fait bande à part avec l’USK. L’Autriche est coupée en morceaux selon les Länder. France et Pays-Bas ont inscrit l’âge dans la loi.",
+        "nord": "Islande et Finlande ont une base légale. Danemark, Norvège et Suède font confiance au système volontaire.",
+        "sud": "Portugal et Malte ont adopté PEGI officiellement. En Espagne, en Italie, en Grèce et à Chypre, l’étiquette conseille, elle n’oblige pas.",
+        "centre": "La Lituanie sanctionne par le code pénal. Slovaquie et Hongrie ont intégré PEGI à leur droit. Ailleurs, simple soutien officiel.",
+        "balkans": "PEGI est soutenu partout, mais une seule base légale est établie : en Croatie, où une commission nationale valide chaque classification.",
+        "est": "La Russie impose son propre système depuis 2012. Ukraine et Moldavie soutiennent PEGI. La source ne dit rien de la Turquie ni de la Biélorussie."
+      }
+    },
+    {
+      "id": 7,
+      "slug": "interdictions",
+      "partie": "La loi",
+      "titre": "Les jeux interdits, et pourquoi",
+      "sous_titre": "Vingt-quatre cas documentés depuis 1990",
+      "chapeau": "Violence en Allemagne, politique en Russie, hasard en Belgique : dis-moi ce que tu interdis, je te dirai de quoi tu as peur.",
+      "a_retenir": [
+        "L’Allemagne tient une liste publique de jeux saisis par la justice. Neuf titres y figurent encore.",
+        "Roblox a été bloqué en Turquie et en Russie, puis rouvert dans les deux pays en juin 2026.",
+        "Mortal Kombat 11 en Ukraine n’est pas une interdiction d’État : l’éditeur a retiré son jeu de lui-même."
+      ],
+      "type": "pictogrammes par cas",
+      "champ_couleur": "motif",
+      "accent": "#a3226f",
+      "fichier_points": "carte-07-cas.csv",
+      "legende": [
+        {
+          "id": "violence",
+          "libelle": "Violence",
+          "couleur": "#932415",
+          "motif": "cercle",
+          "definition": ""
+        },
+        {
+          "id": "politique",
+          "libelle": "Politique, guerre, terrorisme",
+          "couleur": "#0f92f7",
+          "motif": "carré",
+          "definition": ""
+        },
+        {
+          "id": "symboles",
+          "libelle": "Symboles nazis ou communistes",
+          "couleur": "#691db0",
+          "motif": "losange",
+          "definition": ""
+        },
+        {
+          "id": "argent",
+          "libelle": "Jeu d’argent",
+          "couleur": "#b7852a",
+          "motif": "triangle",
+          "definition": ""
+        },
+        {
+          "id": "enfants",
+          "libelle": "Protection des enfants",
+          "couleur": "#08d2a7",
+          "motif": "étoile",
+          "definition": ""
+        },
+        {
+          "id": "sexe",
+          "libelle": "Contenu sexuel",
+          "couleur": "#d740a2",
+          "motif": "croix",
+          "definition": ""
+        },
+        {
+          "id": "morale",
+          "libelle": "Mœurs",
+          "couleur": "#14213D",
+          "motif": "hexagone",
+          "definition": ""
+        }
+      ],
+      "lecture": "Un pictogramme par cas, rangé dans son pays. Plein : en vigueur. Contour : levé ou jamais appliqué. Petit drapeau : retrait décidé par l’éditeur.",
+      "methode": "Cas repris de listes publiques, puis vérifiés un par un quand une source de presse ou officielle existait.",
+      "limites": "Les pays bien documentés paraissent plus sévères que les autres. L’absence de cas ne prouve rien.",
+      "sources": [
+        "WIKI_BANNED",
+        "WIKI_LOOTBOX",
+        "REUTERS_ROBLOX",
+        "STAR_ROBLOX",
+        "GAMERMARKT_TR",
+        "TURKIYETODAY",
+        "KYIVPOST_MK11"
+      ],
+      "fichier_pays": "carte-07-interdictions.csv",
+      "zones": {
+        "iles": "Londres et Dublin ont bloqué Manhunt 2 en 2007, avant de céder. Depuis, les refus britanniques sont rares et visent le contenu sexuel ou terroriste.",
+        "ouest": "L’Allemagne tient une liste publique de jeux saisis par la justice. La Belgique ne vise pas des jeux, mais leurs loot boxes.",
+        "nord": "Aucune interdiction recensée dans nos sources.",
+        "sud": "La Grèce a banni les jeux électroniques des lieux publics de 2002 à 2011. En Italie, le scandale Rule of Rose n’a débouché sur rien.",
+        "centre": "Aucune interdiction recensée dans nos sources.",
+        "balkans": "Aucune interdiction recensée dans nos sources.",
+        "est": "La politique prend la manette. Moscou vise les contenus « extrémistes » et un studio ukrainien. Moscou et Ankara ont bloqué Roblox, puis l’ont rouvert en juin 2026."
+      }
+    },
+    {
+      "id": 8,
+      "slug": "stop-killing-games",
+      "partie": "Les gens",
+      "titre": "La colère des joueurs",
+      "sous_titre": "Initiative citoyenne « Stop Destroying Videogames », 2024-2025",
+      "chapeau": "1 294 188 signatures valides pour que les éditeurs arrêtent de débrancher les jeux déjà vendus. La colère a une géographie, et elle monte vers le nord.",
+      "a_retenir": [
+        "La Finlande est championne sur les deux tableaux : 553 % de son seuil et 966 signatures pour 100 000 habitants.",
+        "24 pays sur 27 ont atteint leur seuil. Chypre, Malte et le Luxembourg l’ont raté.",
+        "La France arrive deuxième en volume, mais 23e sur 27 par habitant."
+      ],
+      "type": "choroplèthe séquentielle",
+      "champ_couleur": "pourcentage_seuil",
+      "champ_alternatif": "signatures_100k_hab",
+      "accent": "#0f6b57",
+      "legende": [
+        {
+          "id": "0-99",
+          "libelle": "Seuil manqué (moins de 100 %)",
+          "couleur": "#f3c9bd",
+          "motif": "rayures",
+          "definition": ""
+        },
+        {
+          "id": "100-174",
+          "libelle": "100 à 174 %",
+          "couleur": "#cdeee2",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "175-249",
+          "libelle": "175 à 249 %",
+          "couleur": "#8ad6bd",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "250-374",
+          "libelle": "250 à 374 %",
+          "couleur": "#3fae91",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "375-479",
+          "libelle": "375 à 479 %",
+          "couleur": "#157a63",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "480+",
+          "libelle": "480 % et plus",
+          "couleur": "#064336",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "hors_ue",
+          "libelle": "Hors UE",
+          "couleur": "#D5DBE3",
+          "motif": "hachures",
+          "definition": ""
+        }
+      ],
+      "lecture": "La couleur montre le pourcentage du seuil national. Une bascule passe aux signatures pour 100 000 habitants.",
+      "methode": "Signatures validées par les États membres. Populations 2025 de la Banque mondiale, ratio calculé pour cet atlas.",
+      "limites": "Le seuil dépend du nombre d’eurodéputés, donc il pénalise les petits pays. Seuls les citoyens de l’UE pouvaient signer.",
+      "sources": [
+        "ICE_2024_7",
+        "ICE_FORUM",
+        "ICE_REPONSE",
+        "BANQUE_MONDIALE"
+      ],
+      "seuils_alternatifs": [
+        200,
+        300,
+        400,
+        600
+      ],
+      "fichier_pays": "carte-08-stop-killing-games.csv",
+      "zones": {
+        "iles": "L’Irlande atteint 394 % de son seuil, au coude-à-coude avec la Pologne. Le Royaume-Uni, hors UE, ne pouvait pas signer.",
+        "ouest": "L’Allemagne fournit le plus gros contingent, les Pays-Bas la plus forte poussée (442 % du seuil). Le Luxembourg rate le sien.",
+        "nord": "Les champions toutes catégories : 553 % du seuil en Finlande, 481 % en Suède, 365 % au Danemark.",
+        "sud": "L’Espagne tire la zone vers le haut (292 %). L’Italie traîne les pieds, Chypre et Malte restent sous la barre.",
+        "centre": "La Pologne domine avec 143 826 signatures et 392 % du seuil. La Slovénie passe de justesse, à 116 %.",
+        "balkans": "Croatie, Roumanie et Bulgarie franchissent leur seuil sans triomphe. Les autres pays, hors UE, ne pouvaient pas signer.",
+        "est": "Hors UE : aucun de ces pays ne pouvait signer."
+      }
+    },
+    {
+      "id": 9,
+      "slug": "syndicats",
+      "partie": "Les gens",
+      "titre": "Syndicats et grèves",
+      "sous_titre": "Qui s’organise, et où",
+      "chapeau": "Le jeu vidéo a longtemps confondu passion et heures sup. Depuis 2017, des syndicats spécialisés poussent à l’ouest et au nord. Ailleurs, la carte reste souvent muette.",
+      "a_retenir": [
+        "La France concentre 18 des grèves recensées en Europe, plus que tous les autres pays réunis.",
+        "En Suède, King a signé un accord collectif le 25 septembre 2026, quelques heures avant une grève.",
+        "En Croatie, le studio Gamechuck a signé dès 2022 le premier accord collectif du secteur."
+      ],
+      "type": "choroplèthe par catégories, avec événements",
+      "champ_couleur": "categorie",
+      "accent": "#c0392b",
+      "fichier_points": "carte-09-mobilisations.csv",
+      "legende": [
+        {
+          "id": "syndicat_metier",
+          "libelle": "Syndicat ou branche propre au jeu vidéo",
+          "couleur": "#d740a2",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "section_confederation",
+          "libelle": "Section dans une grande confédération",
+          "couleur": "#b7852a",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "accords_collectifs",
+          "libelle": "Accords collectifs via un syndicat généraliste",
+          "couleur": "#08d2a7",
+          "motif": "points",
+          "definition": ""
+        },
+        {
+          "id": "rien_recense",
+          "libelle": "Rien de recensé",
+          "couleur": "#D5DBE3",
+          "motif": "hachures",
+          "definition": ""
+        }
+      ],
+      "lecture": "La couleur montre la forme d’organisation. Les points racontent 38 dates clés, avec un curseur temporel.",
+      "methode": "Base libre Game Worker Solidarity, interrogée le 1er janvier 2027, complétée pour l’accord de King. Un cas maltais lié au casino en ligne a été écarté.",
+      "limites": "La base est participative et anglophone : le Royaume-Uni y est surreprésenté. Les taux de syndicalisation publiés ailleurs sont invérifiables, donc absents.",
+      "sources": [
+        "GWS",
+        "STJV_GG25",
+        "ARABIANPOST_UNIONS",
+        "THISISDELIGHTFUL_KING"
+      ],
+      "fichier_pays": "carte-09-syndicats.csv",
+      "zones": {
+        "iles": "L’IWGB britannique et le FSU irlandais couvrent le secteur depuis 2018 et 2019. Le bras de fer du moment oppose l’IWGB à Rockstar.",
+        "ouest": "La France concentre l’essentiel des actions de la zone, dont 18 grèves recensées. L’Allemagne passe par ver.di et les comités d’entreprise.",
+        "nord": "On négocie plus qu’on ne débraie. En Suède, Paradox, Avalanche puis King ont signé des accords collectifs.",
+        "sud": "L’Espagne se syndique à toute vitesse depuis 2024. En Italie, Milan suit les grèves d’Ubisoft.",
+        "centre": "La Pologne a son syndicat depuis 2023, avec des sections chez CD Projekt, 11 bit, Techland et GOG. Rien de recensé chez ses voisins.",
+        "balkans": "Un cas isolé mais historique : le premier accord collectif du jeu vidéo croate, signé chez Gamechuck en 2022.",
+        "est": "Aucune mobilisation recensée. La base garde surtout la trace de licenciements de masse en 2022, dans le sillage de la guerre."
+      }
+    },
+    {
+      "id": 10,
+      "slug": "langues",
+      "partie": "Les gens",
+      "titre": "Ta langue existe-t-elle pour l’industrie ?",
+      "sous_titre": "Part des jeux Steam disponibles dans la langue du pays, 1er janvier 2027",
+      "chapeau": "Sur 201 615 jeux, 29 % parlent français et 1,3 % parlent maltais. Et encore : la plupart de ces jeux maltais ont juste coché toutes les cases.",
+      "a_retenir": [
+        "Allemand et français font jeu égal, autour de 29 %, derrière l’anglais à 95,8 %.",
+        "Environ 2 620 jeux cochent toutes les langues de Steam. En dessous de 2 %, une langue est au plancher.",
+        "Le maltais, langue officielle de l’UE, ne compte qu’une soixantaine de jeux au-dessus de ce plancher."
+      ],
+      "type": "choroplèthe séquentielle",
+      "champ_couleur": "part_pct",
+      "accent": "#3b4cc0",
+      "legende": [
+        {
+          "id": "plancher",
+          "libelle": "Au plancher (moins de 2 %)",
+          "couleur": "#f3c9bd",
+          "motif": "rayures",
+          "definition": ""
+        },
+        {
+          "id": "faible",
+          "libelle": "2 à 4,9 %",
+          "couleur": "#d5dbf7",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "moyen",
+          "libelle": "5 à 11,9 %",
+          "couleur": "#9aa8ea",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "bon",
+          "libelle": "12 à 34,9 %",
+          "couleur": "#4f62cf",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "universel",
+          "libelle": "Anglais (95,8 %)",
+          "couleur": "#1f2a7a",
+          "motif": "plein",
+          "definition": ""
+        },
+        {
+          "id": "absent_de_steam",
+          "libelle": "Langue absente de Steam",
+          "couleur": "#D5DBE3",
+          "motif": "hachures",
+          "definition": ""
+        }
+      ],
+      "lecture": "La couleur suit la langue principale propre au pays. Les points montrent des langues régionales et des régions d’une autre langue.",
+      "methode": "Comptage du moteur de recherche de Steam, langue par langue, le 1er janvier 2027. Le plancher correspond à la langue la moins proposée de la liste (2 622 jeux), retirée pour estimer les traductions choisies.",
+      "limites": "Le total inclut des jeux annoncés mais pas encore sortis. Steam seulement : pas de consoles, pas de mobile. Une langue cochée ne dit rien de la qualité de la traduction.",
+      "sources": [
+        "STEAM_2027",
+        "NEWZOO_LOC"
+      ],
+      "fichier_pays": "carte-10-langues.csv",
+      "zones": {
+        "iles": "L’anglais couvre 95,8 % des jeux. L’irlandais et le gallois dépassent à peine le plancher.",
+        "ouest": "Allemand (29,5 %) et français (29,1 %) au sommet, à égalité ou presque. Le néerlandais plafonne à 6,8 %.",
+        "nord": "Riches, joueurs et mal servis : 5,5 % pour le suédois, moins de 5 % pour le danois, le finnois et le norvégien. L’islandais est au plancher.",
+        "sud": "Espagnol (27,8 %) et italien (19,6 %) tiennent leur rang. Le maltais ferme la marche avec une soixantaine de jeux au-dessus du plancher.",
+        "centre": "Le polonais (14,4 %) joue dans une autre division. Tchèque et hongrois suivent, autour de 6 et 5 %. Slovaque, slovène et langues baltes restent au plancher.",
+        "balkans": "Roumain et bulgare dépassent 4 %. Croate, serbe, bosnien, albanais et macédonien se partagent les miettes.",
+        "est": "Le russe (26,8 %) reste une grande langue du jeu. Le turc atteint 12,6 %, l’ukrainien 7,9 %, le biélorusse 1,4 %."
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+carte,nom,iso,lat,lon,valeur,explication,source
+1,Flandre,BE,51.05,4.2,"VAF, PMV","La Flandre a ses propres guichets : subventions du VAF, prêts et fonds propres de PMV.",EGDF2024
+1,Wallonie,BE,50.3,5.0,régime régional,"La Wallonie applique ses propres critères d’aide, repris pour l’agrément des jeux au tax shelter.",EURLEX_BE
+6,Vienne,AT,48.21,16.37,PEGI,PEGI a force de loi dans la capitale.,WIKI_PEGI
+6,Carinthie,AT,46.75,13.9,PEGI,"PEGI a force de loi, comme à Vienne.",WIKI_PEGI
+6,Salzbourg,AT,47.6,13.2,USK,Le seul Land autrichien où l’étiquette allemande USK est obligatoire.,WIKI_PEGI
+10,Catalogne,ES,41.8,1.6,"1,7 %","Catalan : 3 399 jeux, soit 1,7 %. Le catalan est la langue régionale d’Europe la mieux servie de la sélection, devant plusieurs langues d’État.",STEAM_2027
+10,Pays basque,ES,43.05,-2.6,"1,4 %","Basque : 2 835 jeux, soit 1,4 %. Le basque fait mieux que le maltais, pourtant langue officielle de l’UE.",STEAM_2027
+10,Galice,ES,42.75,-7.9,"1,4 %","Galicien : 2 807 jeux, soit 1,4 %. Le galicien dépasse à peine le plancher.",STEAM_2027
+10,Communauté valencienne,ES,39.5,-0.6,"1,3 %","Valencien : 2 649 jeux, soit 1,3 %. Steam distingue le valencien du catalan. L’offre est quasi nulle.",STEAM_2027
+10,Pays de Galles,GB,52.3,-3.7,"1,4 %","Gallois : 2 734 jeux, soit 1,4 %. Une centaine de jeux au-dessus du plancher.",STEAM_2027
+10,Écosse,GB,56.8,-4.2,"1,3 %","Scots : 2 681 jeux, soit 1,3 %. Steam propose le scots, mais pas le gaélique écossais.",STEAM_2027
+10,Wallonie,BE,50.3,5.0,"29,1 %","Français : 58 577 jeux, soit 29,1 %. Les francophones de Belgique profitent de l’offre française.",STEAM_2027
+10,Flandre,BE,51.05,4.2,"6,8 %","Néerlandais : 13 794 jeux, soit 6,8 %. L’offre est la même qu’aux Pays-Bas : maigre.",STEAM_2027
+10,Suisse romande,CH,46.5,6.7,"29,1 %","Français : 58 577 jeux, soit 29,1 %. Même offre qu’en France.",STEAM_2027
+10,Tessin,CH,46.3,8.8,"19,6 %","Italien : 39 424 jeux, soit 19,6 %. Même offre qu’en Italie.",STEAM_2027

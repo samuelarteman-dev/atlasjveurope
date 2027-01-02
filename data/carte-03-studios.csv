@@ -1,0 +1,71 @@
+studio,ville,iso,lat,lon,proprietaire,origine,origine_libelle,relation,depuis,note,source,fiabilite
+Supercell,Helsinki,FI,60.17,24.94,Tencent,chine,Chine,contrôle,2016,"Rachat à 8,6 milliards de dollars, le plus gros pari européen de Tencent.",WIKI_TENCENT,bonne
+Remedy Entertainment,Espoo,FI,60.21,24.66,Tencent,chine,Chine,minoritaire,2021,Environ 14 % du capital.,WIKI_TENCENT,moyenne
+Funcom,Oslo,NO,59.91,10.75,Tencent,chine,Chine,contrôle,2020,"Entrée au capital en 2019, rachat complet en 2020.",WIKI_TENCENT,bonne
+Sharkmob,Malmö,SE,55.6,13.0,Tencent,chine,Chine,contrôle,2019,Studio fondé par des anciens de Massive.,WIKI_TENCENT,bonne
+Fatshark,Stockholm,SE,59.33,18.07,Tencent,chine,Chine,contrôle,2021,"Entrée au capital en 2019, contrôle en 2021.",WIKI_TENCENT,bonne
+10 Chambers,Stockholm,SE,59.33,18.07,Tencent,chine,Chine,contrôle,2020,Participation majoritaire.,WIKI_TENCENT,bonne
+Paradox Interactive,Stockholm,SE,59.33,18.07,Tencent,chine,Chine,minoritaire,2016,Environ 10 % du capital. Les fondateurs et des fonds suédois gardent la main.,WIKI_TENCENT,bonne
+Sumo Group,Sheffield,GB,53.38,-1.47,Tencent,chine,Chine,contrôle,2022,"Entrée au capital en 2019, rachat complet en 2022.",WIKI_TENCENT,bonne
+Frontier Developments,Cambridge,GB,52.21,0.12,Tencent,chine,Chine,minoritaire,2017,Environ 9 % du capital.,WIKI_TENCENT,bonne
+Yager,Berlin,DE,52.52,13.4,Tencent,chine,Chine,contrôle,2021,"Entrée au capital en 2020, contrôle en 2021.",WIKI_TENCENT,bonne
+Miniclip,Neuchâtel,CH,46.99,6.93,Tencent,chine,Chine,contrôle,2015,Éditeur de jeux mobiles et web.,WIKI_TENCENT,moyenne
+Fulqrum Publishing,Prague,CZ,50.08,14.44,Tencent,chine,Chine,contrôle,2022,Participation majoritaire.,WIKI_TENCENT,bonne
+Bohemia Interactive,Prague,CZ,50.08,14.44,Tencent,chine,Chine,minoritaire,2021,Pourcentage non communiqué.,WIKI_TENCENT,bonne
+Techland,Wrocław,PL,51.11,17.04,Tencent,chine,Chine,contrôle,2023,Participation majoritaire annoncée en juillet 2023.,WIKI_TENCENT,bonne
+Bloober Team,Cracovie,PL,50.06,19.94,Tencent,chine,Chine,minoritaire,2021,Environ 22 % du capital.,WIKI_TENCENT,bonne
+Don’t Nod,Paris,FR,48.86,2.35,Tencent,chine,Chine,minoritaire,2021,"42 % du capital selon Wikipédia, à recouper avec le rapport annuel du studio.",WIKI_TENCENT,moyenne
+Vantage Studios (Ubisoft),Paris,FR,48.86,2.35,Tencent,chine,Chine,minoritaire,2025,"26,3 % de la filiale qui gère les plus grosses licences d’Ubisoft.",WIKI_TENCENT,bonne
+Quantic Dream,Paris,FR,48.86,2.35,NetEase,chine,Chine,contrôle,2022,"Entrée au capital en 2019, rachat en août 2022.",WIKI_QUANTIC,bonne
+King,Stockholm,SE,59.33,18.07,Microsoft,etats_unis,États-Unis,contrôle,2023,Entré dans le giron de Microsoft avec Activision Blizzard.,WIKI_XBOX,bonne
+Mojang Studios,Stockholm,SE,59.33,18.07,Microsoft,etats_unis,États-Unis,contrôle,2014,Le studio de Minecraft.,WIKI_XBOX,bonne
+MachineGames,Uppsala,SE,59.86,17.64,Microsoft,etats_unis,États-Unis,contrôle,2021,Via le rachat de ZeniMax.,WIKI_XBOX,bonne
+Playground Games,Leamington Spa,GB,52.29,-1.53,Microsoft,etats_unis,États-Unis,contrôle,2018,Fusionné avec l’américain Turn 10 en septembre 2026.,WIKI_XBOX,bonne
+Rare,Twycross,GB,52.64,-1.51,Microsoft,etats_unis,États-Unis,contrôle,2002,Rattaché à Activision depuis septembre 2026.,WIKI_XBOX,bonne
+Arkane Lyon,Lyon,FR,45.76,4.84,Microsoft,etats_unis,États-Unis,cession en cours,2021,"Mis en vente en juillet 2026. Fin décembre, la presse évoquait un repreneur, sans nom officiel.",ARKANE_2026,moyenne
+Ninja Theory,Cambridge,GB,52.21,0.12,Microsoft,etats_unis,États-Unis,fermé,2018,Deux projets de reprise ont échoué. Fermeture rapportée par la presse fin 2026.,KOTAKU_2026,moyenne
+Rockstar North,Édimbourg,GB,55.95,-3.19,Take-Two,etats_unis,États-Unis,contrôle,1999,Le studio principal de Grand Theft Auto.,WIKI_ROCKSTARN,bonne
+NaturalMotion,Londres,GB,51.51,-0.13,Take-Two,etats_unis,États-Unis,contrôle,2022,Via le rachat de Zynga.,WIKI_TAKETWO,bonne
+Small Giant Games,Helsinki,FI,60.17,24.94,Take-Two,etats_unis,États-Unis,contrôle,2022,Via le rachat de Zynga.,WIKI_TAKETWO,bonne
+Social Point,Barcelone,ES,41.39,2.17,Take-Two,etats_unis,États-Unis,contrôle,2017,Rachat à environ 250 millions de dollars.,WIKI_TAKETWO,bonne
+Nordeus,Belgrade,RS,44.79,20.45,Take-Two,etats_unis,États-Unis,contrôle,2021,Le plus gros nom du jeu serbe.,WIKI_TAKETWO,bonne
+Peak,Istanbul,TR,41.01,28.98,Take-Two,etats_unis,États-Unis,contrôle,2022,Via le rachat de Zynga.,WIKI_TAKETWO,bonne
+Rollic,Istanbul,TR,41.01,28.98,Take-Two,etats_unis,États-Unis,contrôle,2022,Via le rachat de Zynga.,WIKI_TAKETWO,bonne
+DICE,Stockholm,SE,59.33,18.07,EA (consortium du PIF),arabie_saoudite,Arabie saoudite,contrôle,2026,"EA a été racheté le 4 août 2026 par le fonds souverain saoudien PIF, avec Silver Lake et Affinity Partners.",EA_2026,bonne
+Criterion Games,Guildford,GB,51.24,-0.57,EA (consortium du PIF),arabie_saoudite,Arabie saoudite,contrôle,2026,"Filiale britannique d’EA, rachetée avec le groupe en août 2026.",EA_2026,bonne
+Codemasters,Southam,GB,52.25,-1.39,EA (consortium du PIF),arabie_saoudite,Arabie saoudite,contrôle,2026,"Filiale britannique d’EA, rachetée avec le groupe en août 2026.",EA_2026,bonne
+EA Romania,Bucarest,RO,44.43,26.1,EA (consortium du PIF),arabie_saoudite,Arabie saoudite,contrôle,2026,"Filiale roumaine d’EA, rachetée avec le groupe en août 2026.",EA_2026,bonne
+ESL,Cologne,DE,50.94,6.96,Savvy Games (PIF),arabie_saoudite,Arabie saoudite,contrôle,2022,Poids lourd de l’organisation de tournois esport.,WIKI_SAVVY,bonne
+FACEIT,Londres,GB,51.51,-0.13,Savvy Games (PIF),arabie_saoudite,Arabie saoudite,contrôle,2022,"Plateforme de compétition en ligne, fusionnée avec ESL.",WIKI_SAVVY,bonne
+Embracer Group,Karlstad,SE,59.38,13.5,Savvy Games (PIF),arabie_saoudite,Arabie saoudite,minoritaire,2022,"8,3 % du capital en 2022.",WIKI_SAVVY,moyenne
+Loom Games,Istanbul,TR,41.01,28.98,"Scopely (Savvy, PIF)",arabie_saoudite,Arabie saoudite,contrôle,2026,Accord annoncé en février 2026 pour une participation majoritaire.,NAAVIK_2026,bonne
+Guerrilla,Amsterdam,NL,52.37,4.9,Sony,japon,Japon,contrôle,2005,Le studio de Horizon.,WIKI_PLAYSTATION,bonne
+Nixxes,Utrecht,NL,52.09,5.12,Sony,japon,Japon,contrôle,2021,Spécialiste des portages sur PC.,WIKI_PLAYSTATION,bonne
+Housemarque,Helsinki,FI,60.17,24.94,Sony,japon,Japon,contrôle,2021,Le studio de Returnal et de Saros.,WIKI_PLAYSTATION,bonne
+Media Molecule,Guildford,GB,51.24,-0.57,Sony,japon,Japon,contrôle,2010,Le studio de LittleBigPlanet et de Dreams.,WIKI_PLAYSTATION,bonne
+Firesprite,Liverpool,GB,53.41,-2.98,Sony,japon,Japon,contrôle,2021,Le studio de Horizon Call of the Mountain.,WIKI_PLAYSTATION,bonne
+Creative Assembly,Horsham,GB,51.06,-0.33,Sega,japon,Japon,contrôle,2005,Le studio de Total War.,WIKI_SEGA,bonne
+Sports Interactive,Londres,GB,51.51,-0.13,Sega,japon,Japon,contrôle,2006,Le studio de Football Manager.,WIKI_SEGA,bonne
+Rovio,Espoo,FI,60.21,24.66,Sega,japon,Japon,contrôle,2023,La maison d’Angry Birds.,WIKI_SEGA,bonne
+Massive Entertainment,Malmö,SE,55.6,13.0,Ubisoft,europe,Groupe européen,contrôle,2008,Groupe français.,WIKI_MASSIVE,bonne
+Warhorse Studios,Prague,CZ,50.08,14.44,Embracer,europe,Groupe européen,contrôle,2019,Groupe suédois. Le studio de Kingdom Come: Deliverance.,WIKI_EMBRACER,bonne
+Flying Wild Hog,Varsovie,PL,52.23,21.01,Embracer,europe,Groupe européen,contrôle,2020,Groupe suédois.,WIKI_EMBRACER,bonne
+4A Games,Sliema,MT,35.91,14.5,Embracer,europe,Groupe européen,contrôle,2020,"Groupe suédois. Studio né à Kyiv, avec un siège à Malte.",WIKI_EMBRACER,bonne
+Milestone,Milan,IT,45.46,9.19,Embracer,europe,Groupe européen,contrôle,2019,Groupe suédois. Spécialiste des jeux de moto.,WIKI_EMBRACER,bonne
+Zen Studios,Budapest,HU,47.5,19.04,Embracer,europe,Groupe européen,contrôle,2024,"Groupe suédois, après un passage chez Saber Interactive.",WIKI_ZEN,bonne
+Goodgame Studios,Hambourg,DE,53.55,9.99,Stillfront,europe,Groupe européen,contrôle,2018,Groupe suédois.,WIKI_STILLFRONT,bonne
+Nanobit,Zagreb,HR,45.81,15.98,Stillfront,europe,Groupe européen,contrôle,2020,Groupe suédois.,WIKI_STILLFRONT,bonne
+Imperia Online,Sofia,BG,42.7,23.32,Stillfront,europe,Groupe européen,contrôle,2018,Groupe suédois.,WIKI_STILLFRONT,bonne
+InnoGames,Hambourg,DE,53.55,9.99,Modern Times Group,europe,Groupe européen,contrôle,2016,"Groupe suédois, entré à 35 % en 2016 avant de prendre le contrôle.",WIKI_INNO,moyenne
+Haemimont Games,Sofia,BG,42.7,23.32,Paradox Interactive,europe,Groupe européen,contrôle,2025,Groupe suédois. Le studio de Surviving Mars.,WIKI_HAEM,bonne
+MercurySteam,Madrid,ES,40.42,-3.7,Nordisk Film,europe,Groupe européen,minoritaire,2020,"40 % du capital, détenus par un groupe danois.",WIKI_MERCURY,moyenne
+Kunos Simulazioni,Rome,IT,41.9,12.5,Digital Bros,europe,Groupe européen,contrôle,2017,Groupe italien. Le studio d’Assetto Corsa.,WIKI_KUNOS,moyenne
+CD Projekt,Varsovie,PL,52.23,21.01,Actionnariat dispersé,independant,Indépendant,indépendant,1994,"Coté à Varsovie, fondateurs toujours au capital.",WIKI_CDPR,bonne
+Crytek,Francfort,DE,50.11,8.68,Famille Yerli,independant,Indépendant,indépendant,1999,Resté aux mains de ses fondateurs.,WIKI_CRYTEK,bonne
+IO Interactive,Copenhague,DK,55.68,12.57,Direction du studio,independant,Indépendant,indépendant,2017,Sorti du groupe Square Enix en 2017.,WIKI_IOI,bonne
+Fenris Creations (ex-CCP Games),Reykjavík,IS,64.15,-21.94,Direction du studio,independant,Indépendant,indépendant,2026,Racheté au coréen Pearl Abyss le 1er mai 2026 pour 120 millions de dollars.,WIKI_FENRIS,bonne
+GSC Game World,Kyiv,UA,50.45,30.52,Maksym Krippa,independant,Indépendant,indépendant,2023,Propriété d’un homme d’affaires ukrainien.,WIKI_GSC,moyenne
+SCS Software,Prague,CZ,50.08,14.44,Fondateurs,independant,Indépendant,indépendant,1997,Le studio d’Euro Truck Simulator.,WIKI_SCS,moyenne
+Wargaming,Nicosie,CY,35.17,33.36,Famille Kislyi,independant,Indépendant,indépendant,1998,"Fondé à Minsk, siège à Nicosie depuis 2011.",WIKI_WARGAMING,bonne
+Playrix,Dublin,IE,53.35,-6.26,Frères Bukhman,independant,Indépendant,indépendant,2004,"Fondé à Vologda, en Russie, siège à Dublin.",WIKI_PLAYRIX,bonne
+Gaijin Entertainment,Budapest,HU,47.5,19.04,Frères Yudintsev,independant,Indépendant,indépendant,2002,"Fondé en Russie, siège à Budapest.",WIKI_GAIJIN,bonne

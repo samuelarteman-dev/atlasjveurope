@@ -1,0 +1,43 @@
+iso,pays,role,mouvements_arrivee,mouvements_depart,explication,sources,fiabilite
+GB,Royaume-Uni,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+IE,Irlande,arrivée,1,0,"Le siège de Playrix est à Dublin, loin de Vologda où tout a commencé.",MOBILEGAMER_PLAYRIX,bonne
+FR,France,arrivée,1,0,Ubisoft y a transféré une partie de ses équipes ukrainiennes.,PGBIZ_UA,moyenne
+BE,Belgique,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+NL,Pays-Bas,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+LU,Luxembourg,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+DE,Allemagne,arrivée,1,0,Ubisoft y a transféré une partie de ses équipes ukrainiennes.,PGBIZ_UA,moyenne
+AT,Autriche,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+CH,Suisse,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+DK,Danemark,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+NO,Norvège,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+SE,Suède,arrivée,1,0,Ubisoft y a transféré une partie de ses équipes ukrainiennes.,PGBIZ_UA,moyenne
+FI,Finlande,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+IS,Islande,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+ES,Espagne,arrivée,1,0,"Room 8, prestataire ukrainien, y a ouvert un bureau.",PGBIZ_UA,moyenne
+PT,Portugal,arrivée,1,0,Un des sept pays d’accueil des équipes russes de Playrix.,MOBILEGAMER_PLAYRIX,bonne
+IT,Italie,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+GR,Grèce,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+CY,Chypre,arrivée,4,0,"La grande gagnante. Wargaming, Nexters, Playrix et G5 y ont leur siège ou de nouvelles équipes.",MOBILEGAMER_PLAYRIX|PGBIZ_UA|WIKI_GDEV|WIKI_WARGAMING,moyenne
+MT,Malte,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+PL,Pologne,arrivée,4,0,Varsovie reçoit un bureau de Wargaming et les équipes ukrainiennes de plusieurs studios.,PGBIZ_UA|WIKI_WARGAMING,moyenne
+CZ,Tchéquie,arrivée,1,0,Prague abrite le second bureau de GSC Game World depuis l’invasion.,WIKI_GSC,moyenne
+SK,Slovaquie,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+HU,Hongrie,arrivée,1,0,"Budapest est le siège de Gaijin, l’éditeur de War Thunder, parti de Moscou vers 2015.",WIKI_GAIJIN,moyenne
+SI,Slovénie,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+EE,Estonie,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+LV,Lettonie,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+LT,Lituanie,arrivée,1,0,Game Insight avait choisi Vilnius en 2014. L’entreprise a cessé son activité en 2022.,GAMESBEAT_TGF,bonne
+HR,Croatie,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+RS,Serbie,arrivée,2,0,Belgrade accueille un studio de Wargaming et des équipes de Playrix.,MOBILEGAMER_PLAYRIX|WIKI_WARGAMING,bonne
+BA,Bosnie-Herzégovine,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+ME,Monténégro,arrivée,1,0,"G5 y a ouvert un bureau. Playrix figure aussi parmi les entreprises installées, selon la presse spécialisée.",PGBIZ_UA,moyenne
+XK,Kosovo,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+MK,Macédoine du Nord,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+AL,Albanie,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+RO,Roumanie,arrivée,1,0,"Room 8, prestataire ukrainien, y a ouvert un bureau.",PGBIZ_UA,moyenne
+BG,Bulgarie,arrivée,1,0,G5 y a ouvert un bureau.,PGBIZ_UA,moyenne
+UA,Ukraine,départ,0,13,"Point de départ, mais pas un désert : GSC et Playrix y gardent des équipes. Ubisoft y a perdu 348 salariés.",PGBIZ_UA|WIKI_GSC,moyenne
+MD,Moldavie,aucun mouvement recensé,0,0,Aucun mouvement documenté dans nos sources. Cela ne prouve pas qu’il n’y en a pas eu.,aucune source mobilisée,sans objet
+BY,Biélorussie,départ,0,3,"Point de départ. Wargaming y avait son plus ancien studio, fermé en avril 2022.",WIKI_WARGAMING,bonne
+RU,Russie,départ,0,12,"Point de départ. En mars 2022, 17,8 % des professionnels russes interrogés en ligne étaient déjà à l’étranger et 24,5 % préparaient leur départ.",GAMESBEAT_TGF|MOBILEGAMER_PLAYRIX|WIKI_GAIJIN|WIKI_GDEV|WNHUB_2022,moyenne
+TR,Turquie,arrivée,1,0,"Première étape des départs russes : un quart des personnes parties dès mars 2022 y étaient, selon un sondage du secteur.",MOBILEGAMER_PLAYRIX|WNHUB_2022,bonne

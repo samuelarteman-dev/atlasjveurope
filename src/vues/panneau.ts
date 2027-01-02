@@ -1,9 +1,10 @@
 /** Le panneau d'explications, à trois niveaux : Europe, zone, pays. */
 import { h, icone } from '../dom.ts';
 import { atlas, pays, sources, zones } from '../donnees.ts';
+import type { Ligne } from '../csv.ts';
 import { echantillon } from '../moteur/motifs.ts';
-import { sourcesDeLaPlanche, type Mesure, type Planche } from '../planches.ts';
-import { ecrire, type Route } from '../routeur.ts';
+import { ordonner, sourcesDeLaPlanche, type Mesure, type Planche, type Repere } from '../planches.ts';
+import { ecrire, vers, type Route } from '../routeur.ts';
 import { estNombre, t, valeur } from '../textes.ts';
 
 const SANS_SOURCE = 'aucune source mobilisée';
@@ -32,11 +33,10 @@ export function listeSources(ids: string[]): HTMLElement {
 }
 
 function filAriane(route: Route): HTMLElement {
-  const europe = { ...route, zone: null, pays: null };
   const zone = route.zone ?? (route.pays ? pays.get(route.pays)!.zone : null);
   const etapes = [
-    { texte: t('navigation.fil_europe'), href: ecrire(europe) },
-    zone && { texte: zones.get(zone)!.nom, href: ecrire({ ...europe, zone }) },
+    { texte: t('navigation.fil_europe'), href: ecrire(vers(route, {})) },
+    zone && { texte: zones.get(zone)!.nom, href: ecrire(vers(route, { zone })) },
     route.pays && { texte: pays.get(route.pays)!.nom, href: ecrire(route) },
   ].filter((e) => !!e);
   return h(
@@ -67,9 +67,57 @@ function coulisses(p: Planche): HTMLElement {
     { class: 'coulisses' },
     bloc(t('panneau.methode'), h('p', {}, carte.methode)),
     bloc(t('panneau.limites'), h('p', {}, carte.limites)),
-    bloc(t('panneau.sources'), listeSources(sourcesDeLaPlanche(carte))),
+    bloc(t('panneau.sources'), listeSources(sourcesDeLaPlanche(p))),
     h('p', { class: 'note' }, t('panneau.donnees_du')),
   );
+}
+
+const avertissement = (p: Planche): Node[] =>
+  p.avertissement ? [h('p', { class: 'avertissement' }, p.avertissement)] : [];
+
+/** Les pôles sont des villes : un clic mène à leur pays. */
+function listePoles(poles: Repere[], route: Route): HTMLElement {
+  return h(
+    'ol',
+    { class: 'liste-pays liste-poles' },
+    ...poles.map((pole) =>
+      h(
+        'li',
+        { class: pole.id === route.repere ? 'mis-en-avant' : null },
+        h(
+          'a',
+          { href: ecrire(vers(route, { pays: pole.iso, repere: pole.id })) },
+          h('span', {}, h('span', {}, pole.nom), h('span', { class: 'note' }, pole.detail)),
+          h('span', { class: 'liste-valeur' }, pole.valeur),
+        ),
+      ),
+    ),
+  );
+}
+
+/** Les focus régionaux d'un pays. Fiabilité et source sont dites une fois quand les régions les partagent. */
+function focusRegional(regions: Repere[], route: Route): Node[] {
+  if (!regions.length) return [];
+  const sourcesCitees = [...new Set(regions.map((r) => r.source))];
+  return [
+    h('h3', {}, t('panneau.focus_regional')),
+    ...sourcesCitees.flatMap((source) => [
+      h(
+        'ul',
+        { class: 'regions' },
+        ...regions.filter((r) => r.source === source).map((r) =>
+          h(
+            'li',
+            { class: r.id === route.repere ? 'mis-en-avant' : null, 'data-repere': r.id },
+            h('h4', {}, r.classe && echantillon(r.classe, 18, 18), h('span', {}, r.nom), h('span', { class: 'region-valeur' }, r.valeur)),
+            h('p', {}, r.explication),
+          ),
+        ),
+      ),
+      h('p', { class: 'note' }, t(`fiabilite.${sources.get(source)!.fiabilite}`)),
+      listeSources([source]),
+    ]),
+  ];
 }
 
 function niveauEurope(p: Planche, mesure: Mesure, route: Route): Node[] {
@@ -77,10 +125,12 @@ function niveauEurope(p: Planche, mesure: Mesure, route: Route): Node[] {
   return [
     h('h2', { class: 'hors-ecran', tabindex: -1 }, t('navigation.fil_europe')),
     h('p', { class: 'chapeau' }, carte.chapeau),
+    ...avertissement(p),
     h('h3', {}, t('panneau.a_retenir')),
     h('ul', { class: 'a-retenir' }, ...carte.a_retenir.map((point) => h('li', {}, point))),
     h('h3', {}, t('panneau.lecture')),
     h('p', {}, carte.lecture),
+    ...(mesure.points && mesure.points === p.poles ? [h('h3', {}, mesure.libelle), listePoles(p.poles, route)] : []),
     h('h3', {}, t('panneau.par_zone')),
     h('p', { class: 'note' }, t('panneau.invite')),
     h(
@@ -92,12 +142,12 @@ function niveauEurope(p: Planche, mesure: Mesure, route: Route): Node[] {
           {},
           h(
             'a',
-            { href: ecrire({ ...route, pays: null, zone: z.id }) },
+            { href: ecrire(vers(route, { zone: z.id })) },
             h('span', {}, z.nom),
-            h(
+            mesure.classes.length > 0 && h(
               'span',
               { class: 'bandelette', 'aria-hidden': 'true' },
-              ...trier(z.pays, p, mesure).map((iso) => echantillon(mesure.classe(p.lignes.get(iso)!), 14, 18)),
+              ...ordonner(z.pays, p, mesure).map((iso) => echantillon(mesure.classe(p.lignes.get(iso)!), 14, 18)),
             ),
           ),
         ),
@@ -106,33 +156,25 @@ function niveauEurope(p: Planche, mesure: Mesure, route: Route): Node[] {
   ];
 }
 
-/** Du plus grand au plus petit, puis les pays sans valeur, dans l'ordre du fichier. */
-function trier(isos: string[], p: Planche, mesure: Mesure): string[] {
-  const v = (iso: string): number => {
-    const brut = p.lignes.get(iso)![mesure.champ];
-    return estNombre(brut) ? Number(brut) : -Infinity;
-  };
-  return [...isos].sort((a, b) => (v(a) === v(b) ? 0 : v(b) - v(a)));
-}
-
 function niveauZone(p: Planche, mesure: Mesure, route: Route): Node[] {
   const zone = zones.get(route.zone!)!;
   return [
     h('h2', { tabindex: -1 }, zone.nom),
     h('p', { class: 'explication' }, p.carte.zones[zone.id]),
+    ...avertissement(p),
     h(
       'ul',
-      { class: 'liste-pays' },
-      ...trier(zone.pays, p, mesure).map((iso) => {
+      { class: `liste-pays${mesure.categories ? ' liste-categories' : ''}` },
+      ...ordonner(zone.pays, p, mesure).map((iso) => {
         const ligne = p.lignes.get(iso)!;
         return h(
           'li',
           {},
           h(
             'a',
-            { href: ecrire({ ...route, zone: null, pays: iso }) },
-            echantillon(mesure.classe(ligne)),
-            h('span', {}, pays.get(iso)!.nom),
+            { href: ecrire(vers(route, { pays: iso })) },
+            mesure.classes.length > 0 && echantillon(mesure.classe(ligne)),
+            h('span', {}, h('span', {}, pays.get(iso)!.nom), h('span', { class: 'note' }, mesure.detail(ligne))),
             h('span', { class: 'liste-valeur' }, mesure.valeur(ligne)),
           ),
         );
@@ -141,11 +183,30 @@ function niveauZone(p: Planche, mesure: Mesure, route: Route): Node[] {
   ];
 }
 
+/** Une barre de 0 à 100 %, et le plancher marqué dessus. */
+function jauge(p: Planche, ligne: Ligne): Node[] {
+  if (!p.jauge || !estNombre(ligne[p.jauge.champ])) return [];
+  return [
+    h(
+      'div',
+      { class: 'jauge', 'aria-hidden': 'true' },
+      h('span', { class: 'jauge-barre', style: `width:${ligne[p.jauge.champ]}%` }),
+      h('span', { class: 'jauge-seuil', style: `left:${p.jauge.seuil}%` }),
+    ),
+    h('p', { class: 'note jauge-note' }, t('legende.seuil_plancher', { seuil: valeur(String(p.jauge.seuil), p.jauge.champ) })),
+  ];
+}
+
 function niveauPays(p: Planche, mesure: Mesure, route: Route): Node[] {
   const fiche = pays.get(route.pays!)!;
   const ligne = p.lignes.get(fiche.iso)!;
   const classe = mesure.classe(ligne);
-  const chiffree = estNombre(ligne[mesure.champ]);
+  // L'unité en toutes lettres est déjà dite par l'intitulé, à côté.
+  const grand = mesure.categories ? classe.libelle : valeur(ligne[mesure.principal], mesure.principal);
+  // Sous le grand chiffre : sa précision, ou le nom de sa classe s'il dit autre chose.
+  const precision = mesure.detail(ligne) ?? (classe.libelle === grand ? null : classe.libelle);
+  const regions = p.regions.filter((r) => r.iso === fiche.iso);
+  const poles = (p.poles ?? []).filter((r) => r.iso === fiche.iso);
   const rangee = (colonne: string, brut: string): HTMLElement[] => [
     h('dt', {}, t(`colonnes.${colonne}`)),
     h('dd', {}, valeur(brut, colonne)),
@@ -156,18 +217,22 @@ function niveauPays(p: Planche, mesure: Mesure, route: Route): Node[] {
     h(
       'div',
       { class: 'valeur-cle' },
-      echantillon(classe, 30, 44),
-      h('strong', {}, mesure.valeur(ligne)),
-      h('span', {}, h('span', {}, t(`colonnes.${mesure.champ}`)), chiffree && h('span', { class: 'note' }, classe.libelle)),
+      mesure.classes.length > 0 && echantillon(classe, 30, 44),
+      h('strong', { class: /^\d/.test(grand) ? null : 'en-mots' }, grand),
+      !mesure.categories &&
+        h('span', {}, h('span', {}, t(`colonnes.${mesure.principal}`)), precision && h('span', { class: 'note' }, precision)),
     ),
+    ...jauge(p, ligne),
     h('p', { class: 'explication' }, ligne.explication),
+    ...avertissement(p),
+    ...(p.enumerations ?? []).flatMap((c) => [
+      h('h3', {}, t(`colonnes.${c}`)),
+      h('ul', { class: 'enumeration' }, ...ligne[c].split(/\s;\s/).map((v) => h('li', {}, valeur(v)))),
+    ]),
     h('h3', {}, t('panneau.chiffres_cles')),
-    h(
-      'dl',
-      { class: 'chiffres' },
-      ...p.chiffres.flatMap((c) => rangee(c, ligne[c])),
-      ...rangee('population_2025', fiche.population_2025),
-    ),
+    h('dl', { class: 'chiffres' }, ...p.chiffres.flatMap((c) => rangee(c, ligne[c] ?? fiche[c]))),
+    ...focusRegional(regions, route),
+    ...(poles.length ? [h('h3', {}, t('panneau.poles')), listePoles(poles, route)] : []),
     h('h3', {}, t('fiabilite.titre')),
     h('p', { class: `fiabilite fiabilite-${ligne.fiabilite.replace(' ', '-')}` }, t(`fiabilite.${ligne.fiabilite}`)),
     h('h3', {}, t('panneau.sources')),
@@ -191,7 +256,7 @@ export function panneau(p: Planche, mesure: Mesure, route: Route, remonter: () =
     ),
     ...contenu,
     ...(profond
-      ? [h('a', { class: 'bouton retour', href: ecrire({ ...route, zone: null, pays: null }) }, t('navigation.retour_europe'))]
+      ? [h('a', { class: 'bouton retour', href: ecrire(vers(route, {})) }, t('navigation.retour_europe'))]
       : []),
     coulisses(p),
   ];

@@ -148,10 +148,30 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
     optimizeDeps: { noDiscovery: true },
   });
   const { planche, planchesPretes } = (await serveur.ssrLoadModule('/src/planches.ts')) as typeof import('../src/planches.ts');
-  const { nombre, valeur } = (await serveur.ssrLoadModule('/src/textes.ts')) as typeof import('../src/textes.ts');
+  const { nombre } = (await serveur.ssrLoadModule('/src/textes.ts')) as typeof import('../src/textes.ts');
   await serveur.ssrLoadModule('/src/main.ts');
 
+  const regions = lignes('regions.csv');
+  const poles = lignes('carte-02-poles.csv');
+  /** Une énumération du fichier, découpée à ses points-virgules. */
+  const morceaux = (v: string): string[] => v.split(/\s;\s/);
+  /** Ce que le fichier dit, mis en forme ici sans passer par le code de l'atlas. */
+  const majuscule = (v: string): string => v[0].toUpperCase() + v.slice(1);
+  const attendu = (v: string, colonne: string): string => {
+    if (!/^-?\d+(\.\d+)?$/.test(v)) return v;
+    if (colonne === 'annee') return v;
+    // « 4.0 » reste « 4,0 » : la précision du fichier fait partie de la donnée.
+    const ecrit = Number(v).toLocaleString('fr-FR', { minimumFractionDigits: v.split('.')[1]?.length ?? 0 });
+    const unite = /^pourcentage|_pct$/.test(colonne) ? '%' : /_meur$/.test(colonne) ? 'M€' : /_keur$/.test(colonne) ? 'k€' : '';
+    return unite ? `${ecrit}\u00a0${unite}` : ecrit;
+  };
+
   const permis = new Set(textes.map(([, t]) => t));
+  for (const [, t] of textes) if (/\s;\s/.test(t)) for (const m of morceaux(t)) permis.add(m);
+  for (const v of poles) permis.add(`${v.pays}, ${v.annee}`);
+  // Les cercles témoins de la légende portent des chiffres ronds, qui ne sont dans aucun fichier.
+  for (const id of planchesPretes)
+    for (const m of planche(id)!.mesures) for (const temoin of m.taille?.temoins ?? []) permis.add(temoin.libelle);
   for (let n = 0; n <= 42; n++) permis.add(String(n));
   for (const [, t] of textes)
     if (/^-?\d+(\.\d+)?$/.test(t)) permis.add(nombre(t)).add(libelles.unites.pourcent.replace('{nombre}', nombre(t)));
@@ -165,7 +185,8 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
   }
   const gabarits = textes
     .filter(([ou, t]) => ou.startsWith('interface.json') && t.includes('{'))
-    .map(([, t]) => new RegExp(`^${t.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\w+\}/g, '(.+)')}$`, 'u'));
+    // Au plus court puis au plus long : « Irlande : UE : pas de règle » se coupe au premier deux-points.
+    .flatMap(([, t]) => ['(.+?)', '(.+)'].map((trou) => new RegExp(`^${t.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\w+\}/g, trou)}$`, 'u')));
   const connu = (texte: string): boolean =>
     permis.has(texte) ||
     gabarits.some((g) => {
@@ -200,9 +221,27 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
       continue;
     }
     const legende = carte.legende.map((c: any) => c.libelle);
-    const fond = [...tronc, carte.methode, carte.limites];
+    const avertissement: string | undefined = libelles.avertissements[`carte_${String(carte.id).padStart(2, '0')}`];
+    exiger(!avertissement || carte.limites.includes(avertissement), `Carte ${carte.id} : l'avertissement ne reprend pas « limites »`);
+    const fond = [...tronc, carte.methode, carte.limites, ...(avertissement ? [avertissement] : [])];
+    const p = planche(carte.id)!;
     await visiter(base, [...fond, ...legende, carte.chapeau, carte.lecture, ...carte.a_retenir, ...atlas.zones.map((z: any) => z.nom)]);
-    if (carte.champ_alternatif) await visiter(`${base}?bascule=2`, fond);
+    if (p.mesures.length > 1) await visiter(`${base}?bascule=2`, fond);
+    if (p.poles) {
+      const villes = poles.flatMap((v) => [v.ville, `${v.pays}, ${v.annee}`, libelles.unites.emplois.replace('{nombre}', attendu(v.emplois, ''))]);
+      exiger(document.querySelectorAll('.liste-poles li').length === poles.length, `Carte ${carte.id} : ${poles.length} pôles attendus dans la liste`);
+      for (const v of villes) exiger(document.querySelector('.liste-poles')?.textContent!.includes(v), `Carte ${carte.id}, pôles : il manque « ${v} »`);
+      await visiter(`${base}?bascule=2&vue=tableau`, [...fond, ...poles.map((v) => v.ville)]);
+    }
+    if (carte.champ_taille) {
+      // La surface suit la valeur : la part du plus grand cercle est le rapport exact des chiffres.
+      const chiffres = lignes(carte.fichier_pays).map((l) => Number(l[carte.champ_taille])).filter((n) => n > 0);
+      for (const l of lignes(carte.fichier_pays)) {
+        const part = p.mesures[0].taille!.part(l);
+        const juste = Number(l[carte.champ_taille]) / Math.max(...chiffres);
+        exiger(Number.isNaN(juste) ? part === null : Math.abs(part! - juste) < 1e-9, `Carte ${carte.id} : cercle faux pour ${l.pays}`);
+      }
+    }
     await visiter(`${base}?vue=tableau`, [...fond, ...pays.map((p) => p.nom)]);
     for (const zone of atlas.zones)
       await visiter(`${base}/zone/${zone.id}`, [
@@ -217,13 +256,29 @@ async function relireAtlas(): Promise<{ ecrans: number; releves: number }> {
         l.pays,
         l.explication,
         libelles.fiabilite[l.fiabilite],
-        nombre(pays.find((p) => p.iso === l.iso)!.population_2025),
+        ...regions.filter((r) => Number(r.carte) === carte.id && r.iso === l.iso).flatMap((r) => [r.nom, r.valeur, r.explication]),
         ...cites.map((s) => s.titre),
       ]);
       const lus = [...document.querySelectorAll('.chiffres dd')].map((dd) => dd.textContent);
-      planche(carte.id)!.chiffres.forEach((c, i) =>
-        exiger(lus[i] === valeur(l[c], c), `${base}/pays/${l.iso} : « ${c} » affiche ${lus[i]}, le fichier dit ${l[c]}`),
+      p.chiffres.forEach((c, i) => {
+        const dit = attendu(l[c] ?? pays.find((f) => f.iso === l.iso)![c], c);
+        // Une absence s'écrit avec une majuscule, comme dans la légende.
+        exiger(lus[i] === dit || lus[i] === majuscule(dit), `${base}/pays/${l.iso} : « ${c} » affiche ${lus[i]}, le fichier dit ${dit}`);
+      });
+      const blocs = [...document.querySelectorAll('.enumeration')].map((ul) => [...ul.children].map((li) => li.textContent!.toLowerCase()));
+      (p.enumerations ?? []).forEach((c, i) =>
+        exiger(
+          blocs[i]?.join('|') === morceaux(l[c]).join('|').toLowerCase(),
+          `${base}/pays/${l.iso} : « ${c} » affiche ${blocs[i]}, le fichier dit ${l[c]}`,
+        ),
       );
+      for (const r of regions.filter((r) => Number(r.carte) === carte.id && r.iso === l.iso)) {
+        const source = lignes('sources.csv').find((s) => s.id === r.source)!;
+        exiger(
+          document.querySelector(`.regions + .note + .sources a[href="${source.url}"]`),
+          `${base}/pays/${l.iso} : source manquante pour ${r.nom}`,
+        );
+      }
       for (const s of cites)
         exiger(document.querySelector(`.panneau > .sources a[href="${s.url}"]`), `${base}/pays/${l.iso} : lien manquant vers ${s.id}`);
     }

@@ -371,10 +371,13 @@ button {
   justify-items: start;
   gap: 4px;
   min-height: 74px;
-  padding-bottom: 2px;
+  padding: 0 0 2px;
   text-align: left;
   font-size: 15px;
   line-height: 1.2;
+}
+.legende-libelle {
+  padding-right: 8px;
 }
 .legende .echantillon {
   width: 100%;
@@ -396,6 +399,39 @@ button {
 }
 .legende-nombre:empty {
   display: none;
+}
+
+.legende-signe,
+.legende-tailles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.legende-signe svg {
+  flex: none;
+}
+.temoins {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  overflow: visible;
+  font-size: 15px;
+}
+/* Sous ce trait, une langue n'a que les jeux qui cochent toutes les cases. */
+.legende .plancher {
+  position: relative;
+}
+.legende .plancher::after {
+  content: '';
+  position: absolute;
+  background: var(--encre);
+  top: -3px;
+  right: -3px;
+  width: 3px;
+  height: 26px;
 }
 
 /* Assez large, la légende passe à gauche : la hauteur gagnée va à la carte. Le tableau, lui, veut la largeur. */
@@ -433,6 +469,25 @@ button {
       grid-row: span 2;
       height: 30px;
     }
+    .legende .plancher::after {
+      top: auto;
+      right: 0;
+      bottom: -2.5px;
+      width: 100%;
+      height: 3px;
+    }
+    .legende-signe {
+      margin: 10px 0 0;
+    }
+    .legende-tailles {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      margin: 12px 0 0;
+    }
+    .legende-libelle {
+      padding-right: 0;
+    }
     .legende-libelle:has(+ .legende-nombre:empty) {
       grid-row: span 2;
     }
@@ -441,6 +496,21 @@ button {
     }
     .carte-cadre {
       height: clamp(440px, calc(100dvh - 254px), 1040px);
+    }
+    /* Fenêtre basse : la légende se tasse pour laisser la place aux boutons. */
+    @media (max-height: 780px) {
+      .legende {
+        gap: 0;
+      }
+      .legende button {
+        min-height: 44px;
+        padding: 2px 0;
+        line-height: 1.15;
+      }
+      .legende-signe {
+        margin-top: 4px;
+        line-height: 1.1;
+      }
     }
     /* Posés sur la carte, les boutons cachaient le Portugal. */
     .carte-boutons {
@@ -489,11 +559,16 @@ button {
   transition: opacity var(--bascule);
 }
 .carte-svg .pays,
+.carte-svg .cercle,
+.carte-svg .point,
 .carte-svg .pastille {
   cursor: pointer;
   outline: none;
   box-shadow: none;
 }
+.carte-svg .cercle:hover .bord,
+.carte-svg .cercle.pastille-focus .bord,
+.carte-svg .point:hover .bord,
 .carte-svg .pastille:hover .bord,
 .carte-svg .pastille-survol .bord,
 .carte-svg .pastille-focus .bord {
@@ -546,6 +621,11 @@ button {
 .infobulle-valeur {
   font: 800 20px/1.25 var(--titre);
 }
+.infobulle-detail {
+  grid-column: 1 / -1;
+  font-weight: 700;
+  font-size: 15px;
+}
 .infobulle p {
   grid-column: 1 / -1;
   margin-top: 4px;
@@ -572,6 +652,78 @@ button {
 }
 
 /* Panneau d'explications */
+.avertissement {
+  margin-top: 14px;
+  padding: 10px 14px;
+  background: var(--contexte);
+  font-weight: 700;
+}
+.valeur-cle .en-mots {
+  font-size: 27px;
+  line-height: 1.15;
+  white-space: normal;
+}
+.jauge {
+  position: relative;
+  height: 16px;
+  margin-top: 4px;
+  background: var(--contexte);
+  outline: 1px solid rgb(20 33 61 / 0.35);
+}
+.jauge-barre,
+.jauge-seuil {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--encre);
+}
+.jauge-seuil {
+  inset: -5px auto -5px 0;
+  width: 3px;
+  background: var(--encre);
+  box-shadow: 0 0 0 2px var(--terre);
+}
+.jauge-note {
+  margin: 7px 0 14px;
+}
+.enumeration li {
+  padding: 3px 0 3px 18px;
+  line-height: 1.35;
+  text-indent: -18px;
+}
+.enumeration li::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  background: var(--encre);
+  vertical-align: 2px;
+}
+.regions {
+  margin-bottom: 10px;
+}
+.regions li {
+  padding: 10px 0 12px;
+  border-top: 1px solid rgb(20 33 61 / 0.22);
+}
+.regions h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 3px;
+  font-size: 17px;
+}
+.regions h4 svg {
+  border-radius: 50%;
+  outline: 1.5px solid var(--encre);
+}
+.region-valeur {
+  margin-left: auto;
+  font: 800 19px/1.1 var(--titre);
+}
+.mis-en-avant {
+  box-shadow: -12px 0 0 var(--terre), -18px 0 0 var(--accent);
+}
 .panneau {
   scroll-margin-top: calc(var(--haut-onglets) + 14px);
   min-width: 0;
@@ -669,9 +821,21 @@ button {
   flex: none;
   gap: 2px;
 }
+.liste-pays .note {
+  display: block;
+}
+.liste-pays .note:empty {
+  display: none;
+}
 .liste-valeur {
   margin-left: auto;
   font: 800 20px/1 var(--titre);
+}
+
+.liste-categories .liste-valeur {
+  max-width: 58%;
+  font: 400 15px/1.25 var(--texte);
+  text-align: right;
 }
 
 .valeur-cle {
@@ -791,7 +955,7 @@ button {
 .tableau th,
 .tableau td {
   padding: 3px 9px;
-  height: 44px;
+  height: 45px;
   text-align: left;
   border-bottom: 1px solid rgb(20 33 61 / 0.18);
 }
@@ -801,6 +965,11 @@ button {
 }
 .tableau thead .chiffre {
   white-space: normal;
+}
+.tableau td.long {
+  min-width: 250px;
+  padding-block: 8px;
+  font-size: 15px;
 }
 .tableau td:nth-child(2) {
   font-size: 15px;
@@ -852,7 +1021,7 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 43px;
+  min-height: 44px;
 }
 .tableau .choisi > * {
   background: var(--encre);
@@ -904,7 +1073,7 @@ button {
 /* Ici les boutons de zoom passent sous la carte : posés dessus, ils cachaient la péninsule Ibérique. */
 @media (max-width: 1249px) {
   .carte-cadre {
-    margin-bottom: 52px;
+    margin-bottom: 62px;
   }
   .carte-boutons {
     left: auto;
@@ -980,6 +1149,17 @@ button {
   .legende-libelle {
     flex: 1;
   }
+  /* Le plancher prend toute la ligne, et le trait passe dessous. */
+  .legende .plancher {
+    grid-column: 1 / -1;
+  }
+  .legende .plancher::after {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+  }
   .vers-la-carte {
     display: inline-flex;
     flex: none;
@@ -1014,6 +1194,10 @@ button {
   .bandeau-numero {
     margin: -14px 0 -30px;
     font-size: 120px;
+  }
+  /* Un titre court ne laisse pas le numéro toucher le bouton. */
+  .bandeau-titres {
+    min-height: 96px;
   }
   .bascule {
     flex: 1 1 100%;

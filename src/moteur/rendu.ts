@@ -5,7 +5,9 @@
 import { geoAzimuthalEqualArea, geoGraticule10, geoPath, type GeoProjection } from 'd3-geo';
 import type { MultiPoint, Position } from 'geojson';
 import { s } from '../dom.ts';
-import { listePays, pays, territoires, traits, type ClasseLegende } from '../donnees.ts';
+import { contourDe, listePays, pays, territoires, traits, type ClasseLegende } from '../donnees.ts';
+import type { Repere } from '../planches.ts';
+import { ecarter } from './ecarter.ts';
 import { BLANC, ENCRE, jeuDeMotifs, mettreAEchelle, surFond, trame } from './motifs.ts';
 
 const MER = '#DCEBF5';
@@ -29,11 +31,11 @@ const CADRE: MultiPoint = {
 const PASTILLES: Record<string, [Position, Position]> = {
   LU: [
     [0, 0],
-    [-26, -34],
+    [-8, -52],
   ],
   MT: [
     [0, 3],
-    [-4, 4],
+    [-4, 6],
   ],
   CY: [
     [-34, 2],
@@ -41,7 +43,7 @@ const PASTILLES: Record<string, [Position, Position]> = {
   ],
   ME: [
     [-27, 19],
-    [-32, 46],
+    [-34, 42],
   ],
   XK: [
     [2, 0],
@@ -75,7 +77,17 @@ export interface Habillage {
   /** Vrai si le pays passe au second plan. */
   attenue(iso: string): boolean;
   selection: string | null;
+  /** Cercle proportionnel du pays : sa part de la plus grande valeur, en surface. */
+  part?(iso: string): number | null;
+  points?: Repere[];
+  pointAttenue?(point: Repere): boolean;
+  pointChoisi?: string | null;
+  /** Pays entourés d'un liseré. */
+  lisere?: ReadonlySet<string>;
 }
+
+/** Rayon du plus grand cercle proportionnel. La légende s'en sert aussi. */
+export const rayonMaximal = (largeur: number, hauteur: number): number => Math.min(largeur, hauteur) * 0.055;
 
 /** Un polygone découpé en bandes horizontales : chercher un point ne lit que les segments de sa bande. */
 interface Anneaux {
@@ -110,6 +122,8 @@ const PARTOUT = 32;
 const grille = (xs: number[], ys: number[]): [number, number][] =>
   xs.flatMap((x) => ys.map((y): [number, number] => [x, y])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
 const AUTOUR = grille([-24, -16, -8, 0, 8, 16, 24], [-24, -16, -8, 0, 8, 16, 24]);
+/** Valeur convenue : les places se calculent d'après le contour du pays. */
+const LISIERE: [number, number][] = [];
 const AU_LARGE = grille([-48, -40, -32, -24, -12, 0, 12, 24, 32, 40, 48], [-16, -8, 0, 8, 16]);
 
 const seCroisent = (a: Boite, b: Boite): boolean => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
@@ -165,7 +179,10 @@ export class Rendu {
   private readonly contexte = s('g', { class: 'contexte' });
   private readonly calquePays = s('g', { class: 'calque-pays' });
   private readonly limites = s('path', { fill: 'none', stroke: ENCRE, 'stroke-opacity': 0.62, 'stroke-linejoin': 'round' });
+  private readonly lisere = s('path', { fill: 'none', stroke: ENCRE, 'stroke-linejoin': 'round', 'pointer-events': 'none' });
   private readonly contours = s('g', { class: 'contours', 'pointer-events': 'none' });
+  private readonly calqueCercles = s('g', { class: 'cercles' });
+  private readonly calquePoints = s('g', { class: 'points' });
   private readonly calquePastilles = s('g', { class: 'pastilles' });
   private readonly calqueEtiquettes = s('g', { class: 'etiquettes', 'pointer-events': 'none' });
 
@@ -173,8 +190,12 @@ export class Rendu {
   private readonly formes = new Map<string, Formes>();
   private readonly survolables = new Map<string, { casse: SVGPathElement; trait: SVGPathElement }>();
   private ordre: string[] = [];
+  /** Les cercles proportionnels affichés, au repère de l'écran. */
+  private readonly cercles = new Map<string, { cx: number; cy: number; r: number }>();
+  private chemin: (trait: Parameters<ReturnType<typeof geoPath>>[0]) => string | null = () => null;
   private options!: Options;
   private habillage: Habillage | null = null;
+  private projeter: (lon: number, lat: number) => [number, number] = () => [0, 0];
   transformation: Transformation = { k: 1, x: 0, y: 0 };
 
   constructor(svg: SVGSVGElement = s('svg')) {
@@ -198,12 +219,14 @@ export class Rendu {
       this.survolables.set(role, { casse, trait });
       this.contours.append(casse, trait);
     }
-    this.monde.append(this.graticule, this.contexte, this.calquePays, this.limites, this.contours);
+    this.monde.append(this.graticule, this.contexte, this.calquePays, this.limites, this.lisere, this.contours);
     svg.append(
       s('defs', {}, ...this.motifsMonde, ...this.motifsFixes),
       this.fondMer,
       this.monde,
+      this.calqueCercles,
       this.calquePastilles,
+      this.calquePoints,
       this.calqueEtiquettes,
     );
   }
@@ -223,6 +246,8 @@ export class Rendu {
         CADRE,
       );
     const chemin = geoPath(projection).digits(1);
+    this.chemin = chemin;
+    this.projeter = (lon, lat) => projection([lon, lat])!;
     this.graticule.setAttribute('d', chemin(geoGraticule10()) ?? '');
     this.graticule.setAttribute('stroke-width', String(echelle));
     this.limites.setAttribute('d', chemin(traits) ?? '');
@@ -261,6 +286,8 @@ export class Rendu {
       groupe.querySelector<SVGGElement>('.teinte')!.style.opacity = habillage.attenue(iso) ? '0.16' : '1';
     }
     this.entourer('selection', habillage.selection);
+    this.lisere.setAttribute('d', habillage.lisere ? (this.chemin(contourDe(habillage.lisere)) ?? '') : '');
+    this.lisere.setAttribute('stroke-width', String(2.6 * this.options.echelle));
     this.poserTextes();
   }
 
@@ -274,7 +301,7 @@ export class Rendu {
     casse.setAttribute('stroke-width', String(largeurCasse * e));
     trait.setAttribute('d', d);
     trait.setAttribute('stroke-width', String(largeurTrait * e));
-    for (const p of this.calquePastilles.querySelectorAll<SVGGElement>('.pastille'))
+    for (const p of this.svg.querySelectorAll<SVGGElement>('.pastille, .cercle'))
       p.classList.toggle(`pastille-${role}`, p.dataset.iso === iso);
   }
 
@@ -302,8 +329,203 @@ export class Rendu {
   private poserTextes(): void {
     if (!this.habillage || !this.options) return;
     const posees: Boite[] = [];
+    this.poserCercles(posees);
     this.poserPastilles(posees);
-    this.poserEtiquettes(posees);
+    const points = this.poserPoints(posees);
+    const pays: SVGElement[] = [];
+    const reperes: SVGElement[] = [];
+    // Quand la carte parle de villes, leurs noms passent avant ceux des pays.
+    const villesDabord = points.some((p) => p.point.part !== null);
+    if (villesDabord) this.nommerPoints(points, posees, reperes);
+    this.poserEtiquettes(posees, pays);
+    if (!villesDabord) this.nommerPoints(points, posees, reperes);
+    this.calqueEtiquettes.replaceChildren(...pays, ...reperes);
+  }
+
+  private poserCercles(posees: Boite[]): void {
+    const { largeur, hauteur, echelle: e } = this.options;
+    const h = this.habillage!;
+    const maximum = rayonMaximal(largeur, hauteur);
+    const elements: SVGGElement[] = [];
+    this.cercles.clear();
+    const mesures = listePays.map(({ iso }) => ({ iso, part: h.part?.(iso) ?? null })).filter((c) => c.part !== null);
+    for (const { iso, part } of mesures.sort((a, b) => b.part! - a.part!)) {
+      const r = maximum * Math.sqrt(part!);
+      const [x, y] = this.position(iso);
+      // Au bord du cadre (Chypre), le cercle se décale juste assez pour rester entier. Même décalage à tous les zooms.
+      const [ax, ay] = this.formes.get(iso)!.ancre;
+      const bord = r + 5 * e;
+      const cx = x + Math.min(Math.max(ax, bord), largeur - bord) - ax;
+      const cy = y + Math.min(Math.max(ay, bord), hauteur - bord) - ay;
+      const minuscule = r < 4 * e;
+      elements.push(
+        s(
+          'g',
+          { class: 'cercle', 'data-iso': iso, 'aria-hidden': 'true', opacity: h.attenue(iso) ? 0.16 : 1 },
+          !minuscule && s('circle', { cx, cy, r: r + 1.6 * e, fill: BLANC }),
+          s('circle', {
+            class: minuscule ? null : 'bord',
+            cx,
+            cy,
+            r,
+            fill: minuscule ? ENCRE : h.classe(iso).couleur,
+            ...(minuscule ? {} : { stroke: ENCRE, 'stroke-width': (h.selection === iso ? 4 : 1.8) * e }),
+          }),
+        ),
+      );
+      this.cercles.set(iso, { cx, cy, r });
+      posees.push([cx - r, cy - r, cx + r, cy + r]);
+    }
+    this.calqueCercles.replaceChildren(...elements);
+  }
+
+  /** Régions et pôles. Ils s'écartent les uns des autres, et un trait fin les relie à leur vraie place. */
+  private poserPoints(posees: Boite[]): { point: Repere; cx: number; cy: number; r: number }[] {
+    const { largeur, hauteur, petitEcran, echelle: e } = this.options;
+    const h = this.habillage!;
+    const { k, x, y } = this.transformation;
+    const maximum = rayonMaximal(largeur, hauteur) * 0.8;
+    const points = (h.points ?? []).map((point) => {
+      const [px, py] = this.projeter(point.lon, point.lat);
+      return { point, px: px * k + x, py: py * k + y, r: point.part === null ? (petitEcran ? 7 : 8) * e : maximum * Math.sqrt(point.part) };
+    });
+    const pastilles = [...this.calquePastilles.querySelectorAll('.bord')].map((c) => ({
+      x: Number(c.getAttribute('cx')),
+      y: Number(c.getAttribute('cy')),
+      r: this.options.rayon,
+      fixe: true,
+    }));
+    const places = ecarter([...points.map(({ px, py, r }) => ({ x: px, y: py, r })), ...pastilles], 1.5 * e);
+    const traits: SVGElement[] = [];
+    const elements: SVGGElement[] = [];
+    const poses = points.map(({ point, px, py, r }, i) => {
+      const [cx, cy] = places[i];
+      const opacity = h.pointAttenue?.(point) ? 0.16 : 1;
+      const choisi = h.pointChoisi === point.id;
+      if (Math.hypot(cx - px, cy - py) > 3 * e)
+        traits.push(
+          s('path', { d: `M${px} ${py}L${cx} ${cy}`, stroke: ENCRE, 'stroke-width': 1.2 * e, opacity }),
+          s('circle', { cx: px, cy: py, r: 2.2 * e, fill: ENCRE, opacity }),
+        );
+      const motif = point.classe && trame(point.classe, `${this.id}-fixe`);
+      elements.push(
+        s(
+          'g',
+          { class: 'point', 'data-iso': point.iso, 'data-repere': point.id, 'aria-hidden': 'true', opacity },
+          // La zone sensible déborde du point : 24 px au moins.
+          s('circle', { cx, cy, r: Math.max(r, 12 * e), fill: 'transparent' }),
+          s('circle', { cx, cy, r: r + 1.4 * e, fill: BLANC }),
+          s('circle', { cx, cy, r, fill: point.classe?.couleur ?? ENCRE, 'fill-opacity': point.classe ? 1 : 0.84 }),
+          motif && s('circle', { cx, cy, r, fill: motif }),
+          s('circle', { class: 'bord', cx, cy, r, fill: 'none', stroke: ENCRE, 'stroke-width': (choisi ? 4 : 1.6) * e }),
+        ),
+      );
+      posees.push([cx - r, cy - r, cx + r, cy + r]);
+      return { point, cx, cy, r };
+    });
+    this.calquePoints.replaceChildren(...traits, ...elements);
+    return poses;
+  }
+
+  /** Le nom se colle à son point, à droite si possible. Il peut passer sur un voisin, jamais sur un autre texte. */
+  private nommerPoints(
+    points: { point: Repere; cx: number; cy: number; r: number }[],
+    posees: Boite[],
+    elements: SVGElement[],
+  ): void {
+    const { largeur, hauteur, corps: grand, echelle: e } = this.options;
+    const corps = grand - 2 * e;
+    const classe = { couleur: BLANC, motif: '' } as ClasseLegende;
+    const sansPlace: typeof points = [];
+    for (const repere of points) {
+      const { point, cx, cy, r } = repere;
+      if (this.habillage!.pointAttenue?.(point)) continue;
+      const chiffre = point.part === null ? point.valeur : /^[\d\u202f]+/.exec(point.valeur)![0];
+      let place: Place | null = null;
+      for (const lignes of [[point.nom, chiffre], [point.nom]]) {
+        const l = Math.max(...lignes.map((texte) => largeurTexte(texte, corps, false)));
+        const ht = lignes.length * corps * INTERLIGNE;
+        const d = r + 4 * e;
+        for (const [x, y] of [
+          [cx + d + l / 2, cy],
+          [cx - d - l / 2, cy],
+          [cx, cy + d + ht / 2],
+          [cx, cy - d - ht / 2],
+          ...[1, -1].flatMap((sx) => [1, -1].map((sy) => [cx + sx * (r * 0.72 + l / 2 + 2 * e), cy + sy * (r * 0.72 + ht / 2)])),
+        ]) {
+          const boite: Boite = [x - l / 2 - 2 * e, y - ht / 2 - e, x + l / 2 + 2 * e, y + ht / 2 + e];
+          if (boite[0] < 3 || boite[1] < 3 || boite[2] > largeur - 3 || boite[3] > hauteur - 3) continue;
+          if (posees.some((b) => seCroisent(b, boite))) continue;
+          place = { cx: x, cy: y, corps, lignes, chiffre: lignes.length > 1, boite, part: 0 };
+          break;
+        }
+        if (place) break;
+      }
+      if (!place) {
+        sansPlace.push(repere);
+        continue;
+      }
+      posees.push(place.boite);
+      elements.push(this.ecrireEtiquette(classe, place));
+    }
+    for (const { point, cx, cy, r } of sansPlace) {
+      const loin = this.auLoin(point.nom, corps, false, cx, cy, r, posees);
+      if (!loin) continue;
+      const { place, trait } = loin;
+      posees.push(place.boite);
+      elements.push(...this.relier(trait), this.ecrireEtiquette(classe, place));
+    }
+  }
+
+  private relier(d: string): SVGElement[] {
+    const e = this.options.echelle;
+    return [
+      s('path', { d, stroke: BLANC, 'stroke-width': 3.5 * e }),
+      s('path', { d, stroke: ENCRE, 'stroke-width': 1.2 * e }),
+    ];
+  }
+
+  /** Quand tout est pris autour d'un point, son nom va un peu plus loin, en mer de préférence, au bout d'un trait. */
+  private auLoin(
+    nom: string,
+    corps: number,
+    gras: boolean,
+    cx: number,
+    cy: number,
+    r: number,
+    posees: Boite[],
+  ): { place: Place; trait: string } | null {
+    const { largeur, hauteur, echelle: e } = this.options;
+    const { k, x, y } = this.transformation;
+    const l = largeurTexte(nom, corps, gras);
+    const ht = corps * INTERLIGNE;
+    let choix: { place: Place; trait: string; cout: number } | null = null;
+    // Sur un téléphone, un long trait embrouille plus qu'il n'aide : le zoom ou un doigt donneront le nom.
+    for (const recul of this.options.petitEcran ? [16, 26, 36] : [16, 26, 38, 52, 68])
+      for (let a = 0; a < 24; a++) {
+        const [ux, uy] = [Math.cos((a * Math.PI) / 12), Math.sin((a * Math.PI) / 12)];
+        const [dx, dy] = [cx + ux * r, cy + uy * r];
+        const [fx, fy] = [cx + ux * (r + recul * e), cy + uy * (r + recul * e)];
+        // Le trait touche le bord du nom, du côté du point.
+        const [tx, ty] = [fx + (ux * l) / 2 + Math.sign(ux) * 2 * e, fy + (uy * ht) / 2];
+        const boite: Boite = [tx - l / 2 - 2 * e, ty - ht / 2 - e, tx + l / 2 + 2 * e, ty + ht / 2 + e];
+        if (boite[0] < 3 || boite[1] < 3 || boite[2] > largeur - 3 || boite[3] > hauteur - 3) continue;
+        if (posees.some((b) => seCroisent(b, boite))) continue;
+        const passe = [0.15, 0.3, 0.45, 0.6, 0.75, 0.9].every((f) => {
+          const [px, py] = [dx + (fx - dx) * f, dy + (fy - dy) * f];
+          return !posees.some((b) => b[0] < px && px < b[2] && b[1] < py && py < b[3] && !(b[0] < cx && cx < b[2] && b[1] < cy && cy < b[3]));
+        });
+        if (!passe) continue;
+        const aTerre = [-0.5, 0, 0.5].filter((f) => this.paysEn((tx + f * l - x) / k, (ty - y) / k, 'FR')).length;
+        const cout = recul + aTerre * 9;
+        if (!choix || cout < choix.cout)
+          choix = {
+            place: { cx: tx, cy: ty, corps, lignes: [nom], chiffre: false, boite, part: 0 },
+            trait: `M${dx} ${dy}L${fx} ${fy}`,
+            cout,
+          };
+      }
+    return choix;
   }
 
   private poserPastilles(posees: Boite[]): void {
@@ -311,8 +533,12 @@ export class Rendu {
     const h = this.habillage!;
     const { k } = this.transformation;
     const elements: SVGGElement[] = [];
-    for (const [iso, decalages] of Object.entries(PASTILLES)) {
+    // Sur la carte des pôles, un cercle vaut des emplois : une pastille vide se lirait « aucun emploi ».
+    const pastilles = h.points?.some((p) => p.part !== null) ? [] : Object.entries(PASTILLES);
+    for (const [iso, decalages] of pastilles) {
       if (Math.sqrt(this.formes.get(iso)!.aire) * k >= TAILLE_PASTILLE * echelle) continue;
+      // Un grand cercle proportionnel se clique aussi bien qu'une pastille.
+      if ((this.cercles.get(iso)?.r ?? 0) >= rayon) continue;
       const [px, py] = this.position(iso);
       const [dx, dy] = decalages[petitEcran ? 1 : 0];
       const [cx, cy] = [px + dx * echelle, py + dy * echelle];
@@ -344,7 +570,7 @@ export class Rendu {
           r: rayon,
           fill: 'none',
           stroke: ENCRE,
-          'stroke-width': (choisi ? 4 : 1.5) * echelle,
+          'stroke-width': (choisi ? 4 : h.lisere?.has(iso) ? 3 : 1.5) * echelle,
         }),
       );
       posees.push([cx - rayon, cy - rayon, cx + rayon, cy + rayon]);
@@ -353,21 +579,34 @@ export class Rendu {
     this.calquePastilles.replaceChildren(...elements);
   }
 
-  private poserEtiquettes(posees: Boite[]): void {
-    const { largeur, hauteur } = this.options;
+  private poserEtiquettes(posees: Boite[], elements: SVGElement[]): void {
+    const { largeur, hauteur, corps, echelle: e } = this.options;
     const h = this.habillage!;
-    const elements: SVGTextElement[] = [];
     const ordre = h.selection ? [h.selection, ...this.ordre.filter((i) => i !== h.selection)] : this.ordre;
+    const effectifs = new Map<string, number>();
+    for (const { iso } of listePays) effectifs.set(h.classe(iso).id, (effectifs.get(h.classe(iso).id) ?? 0) + 1);
+    const seuls: string[] = [];
     for (const iso of ordre) {
       if (h.attenue(iso)) continue;
       const [x, y] = this.position(iso);
       if (x < -50 || y < -50 || x > largeur + 50 || y > hauteur + 50) continue;
       const place = this.placer(iso, posees);
-      if (!place) continue;
-      elements.push(this.ecrireEtiquette(iso, place));
+      if (!place) {
+        if (effectifs.get(h.classe(iso).id) === 1) seuls.push(iso);
+        continue;
+      }
+      elements.push(this.ecrireEtiquette(h.classe(iso), place));
       posees.push(place.boite);
     }
-    this.calqueEtiquettes.replaceChildren(...elements);
+    // Un pays seul dans sa couleur se cherche sur la carte : il a toujours son nom, au besoin au bout d'un trait.
+    for (const iso of seuls) {
+      const pastille = this.calquePastilles.querySelector(`[data-iso="${iso}"] .bord`);
+      const [cx, cy] = pastille ? ['cx', 'cy'].map((a) => Number(pastille.getAttribute(a))) : this.position(iso);
+      const loin = this.auLoin(pays.get(iso)!.nom, corps - 2 * e, true, cx, cy, pastille ? this.options.rayon : 0, posees);
+      if (!loin) continue;
+      posees.push(loin.place.boite);
+      elements.push(...this.relier(loin.trait), this.ecrireEtiquette({ ...h.classe(iso), motif: 'points' }, loin.place));
+    }
   }
 
   /**
@@ -380,12 +619,25 @@ export class Rendu {
     const chiffre = this.habillage!.etiquette(iso);
     const coupures = couper(nom);
     const pastille = this.calquePastilles.querySelector(`[data-iso="${iso}"] .bord`);
+    const cercle = this.cercles.get(iso);
     const [ax, ay] = this.position(iso);
     const noms = coupures ? [[nom], coupures] : [[nom]];
     const variantes = [
       ...(chiffre ? noms.map((n) => ({ lignes: [...n, chiffre], chiffre: true })) : []),
       ...noms.map((lignes) => ({ lignes, chiffre: false })),
     ];
+
+    if (cercle) {
+      for (const { lignes, chiffre } of variantes)
+        for (const corps of [this.options.corps, this.options.corps - 2 * e]) {
+          const l = Math.max(...lignes.map((t, i) => largeurTexte(t, corps, !(chiffre && i === lignes.length - 1))));
+          const ht = lignes.length * corps * INTERLIGNE;
+          // Sur une seule ligne, le nom toucherait le bord.
+          if (Math.hypot(l / 2, ht / 2) > cercle.r + (lignes.length > 1 ? e : -4 * e)) continue;
+          const { cx, cy } = cercle;
+          return { cx, cy, corps, lignes, chiffre, boite: [cx - l / 2, cy - ht / 2 - e, cx + l / 2, cy + ht / 2 + e], part: 1 };
+        }
+    }
 
     const essayer = (
       corps: number,
@@ -398,18 +650,28 @@ export class Rendu {
         const l = Math.max(...lignes.map((t, i) => largeurTexte(t, corps, !(chiffre && i === lignes.length - 1))));
         const ht = lignes.length * corps * INTERLIGNE;
         const r = rayon + 5 * e;
-        const essais = pastille
+        const essais = cercle
+          ? [
+              [0, cercle.r + ht / 2],
+              [0, -cercle.r - ht / 2],
+              [cercle.r + l / 2, 0],
+              [-cercle.r - l / 2, 0],
+            ].map(([dx, dy]) => [cercle.cx + dx + Math.sign(dx) * 4 * e, cercle.cy + dy + Math.sign(dy) * 4 * e])
+          : pastille
           ? [
               [r + l / 2, 0],
               [-r - l / 2, 0],
               [0, r + ht / 2],
             ].map(([dx, dy]) => [Number(pastille.getAttribute('cx')) + dx, Number(pastille.getAttribute('cy')) + dy])
+          : pas === LISIERE
+          ? this.enLisiere(iso, l, ht)
           : pas.map(([dx, dy]) => [ax + dx * e, ay + dy * e]);
         for (const [cx, cy] of essais) {
           const boite: Boite = [cx - l / 2 - 2 * e, cy - ht / 2 - e, cx + l / 2 + 2 * e, cy + ht / 2 + e];
           if (boite[0] < 3 || boite[1] < 3 || boite[2] > largeur - 3 || boite[3] > hauteur - 3) continue;
           if (posees.some((b) => seCroisent(b, boite))) continue;
-          const part = this.partChezSoi(iso, boite, pastille ? 0 : mini, pastille ? 0 : debord);
+          // Un nom accroché à un cercle peut flotter en mer.
+          const part = this.partChezSoi(iso, boite, pastille || cercle ? 0 : mini, pastille ? 0 : debord);
           if (part !== null) return { cx, cy, corps, lignes, chiffre, boite, part };
         }
       }
@@ -424,9 +686,35 @@ export class Rendu {
       essayer(petit, 0.75, AUTOUR, DEBORD) ??
       essayer(corps, 0.45, AUTOUR) ??
       essayer(petit, 0.1, AU_LARGE) ??
-      // Le pays choisi garde toujours son nom.
-      (iso === this.habillage!.selection ? essayer(petit, 0.1, AUTOUR, PARTOUT) : null)
+      // Le pays choisi garde toujours son nom : juste à côté, pour ne pas cacher sa couleur, ou dessus faute de place.
+      (iso === this.habillage!.selection
+        ? (essayer(petit, 0, LISIERE, PARTOUT) ?? essayer(petit, 0.1, AUTOUR, PARTOUT))
+        : null)
     );
+  }
+
+  /** Les places contre le bord d'un petit pays, de la plus maritime à la plus terrestre. */
+  private enLisiere(iso: string, l: number, ht: number): number[][] {
+    const { k, x, y } = this.transformation;
+    const e = this.options.echelle;
+    const { boite } = this.formes.get(iso)!.polygones.reduce((a, b) => (b.bandes.length > a.bandes.length ? b : a));
+    const [x0, y0, x1, y1] = [boite[0] * k + x, boite[1] * k + y, boite[2] * k + x, boite[3] * k + y];
+    const [mx, my] = [(x0 + x1) / 2, (y0 + y1) / 2];
+    const [dx, dy] = [(x1 - x0 + l) / 2 + 5 * e, (y1 - y0 + ht) / 2 + 3 * e];
+    const terre = ([cx, cy]: number[]): number => {
+      let n = 0;
+      for (let i = -2; i <= 2; i++)
+        for (let j = -1; j <= 1; j++) if (this.paysEn((cx + (i * l) / 4 - x) / k, (cy + (j * ht) / 2 - y) / k, iso)) n++;
+      return n;
+    };
+    return [-1, 0, 1]
+      .flatMap((i) => [-1, 0, 1].map((j) => [mx + i * dx, my + j * dy]))
+      .filter(([cx, cy]) => cx !== mx || cy !== my)
+      .map((place) => ({ place, n: terre(place) }))
+      // Posé sur un voisin, le nom mentirait.
+      .filter(({ n }) => n < 8)
+      .sort((a, b) => a.n - b.n)
+      .map(({ place }) => place);
   }
 
   /** Part de la boîte posée sur le pays, le reste étant en mer. Nulle sous le minimum, ou si elle déborde trop chez un voisin. */
@@ -444,9 +732,8 @@ export class Rendu {
     return dedans / 32;
   }
 
-  private ecrireEtiquette(iso: string, { cx, corps, lignes, chiffre, boite, part }: Place): SVGTextElement {
+  private ecrireEtiquette(classe: ClasseLegende, { cx, corps, lignes, chiffre, boite, part }: Place): SVGTextElement {
     const e = this.options.echelle;
-    const classe = this.habillage!.classe(iso);
     const surAplat = part === 1 && classe.motif === 'plein';
     return s(
       'text',
@@ -463,7 +750,7 @@ export class Rendu {
           {
             x: cx,
             y: boite[1] + e + corps * INTERLIGNE * (i + 0.8),
-            'font-weight': chiffre && i === lignes.length - 1 ? 400 : 700,
+            'font-weight': (chiffre && i === lignes.length - 1) || !classe.motif ? 400 : 700,
           },
           t,
         ),

@@ -29,11 +29,22 @@ const MENTIONS: Record<string, string> = { 'hors UE': 'etats.hors_ue', 'donnée 
 /** Les colonnes dont les nombres sont des dates et pas des quantités. */
 const ANNEES = new Set(['annee', 'depuis', 'date', 'fin']);
 
+/** L'unité se lit dans le nom de la colonne. */
+const unite = (colonne: string): string | null =>
+  colonne.startsWith('pourcentage') || colonne.endsWith('_pct')
+    ? 'unites.pourcent'
+    : colonne.endsWith('_meur')
+      ? 'unites.meur'
+      : colonne.endsWith('_keur')
+        ? 'unites.keur'
+        : null;
+
 /** Une cellule telle qu'on la montre : une absence s'écrit en toutes lettres. */
 export function valeur(v: string, colonne = ''): string {
   if (MENTIONS[v]) return t(MENTIONS[v]);
   if (!estNombre(v) || ANNEES.has(colonne)) return v;
-  return colonne.startsWith('pourcentage') || colonne.endsWith('_pct') ? t('unites.pourcent', { nombre: nombre(v) }) : nombre(v);
+  const u = unite(colonne);
+  return u ? t(u, { nombre: nombre(v) }) : nombre(v);
 }
 
 /** Première phrase d'un texte, sans se faire piéger par les sigles ni les initiales. */
@@ -41,6 +52,9 @@ export function premierePhrase(texte: string): string {
   const fin = /(?:[a-zà-ÿœ]{2}|[\d)%€»])[\s\u00a0\u202f]?[.!?…](?=\s+[«A-ZÀ-Ý\d])/u.exec(texte);
   return fin ? texte.slice(0, fin.index + fin[0].length) : texte;
 }
+
+/** « 29,1 % » dans un texte vaut 29.1. */
+export const lireNombre = (texte: string): number => Number(/\d+(?:,\d+)?/.exec(texte)?.[0].replace(',', '.'));
 
 export const sansAccents = (s: string): string =>
   s

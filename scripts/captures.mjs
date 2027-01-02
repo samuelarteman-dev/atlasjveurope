@@ -1,6 +1,7 @@
 /**
  * Captures de contrôle dans captures/, depuis dist/index.html ouvert comme un fichier local.
- * Demande Playwright et Chromium sur la machine. Usage : npm run captures
+ * Demande Playwright et Chromium sur la machine.
+ * Usage : npm run captures, ou node scripts/captures.mjs 2 10 pour ces cartes seulement.
  */
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -10,36 +11,48 @@ const page = new URL('../dist/index.html', import.meta.url).href;
 mkdirSync('captures', { recursive: true });
 
 const ecrans = { bureau: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
-const vues = {
-  europe: '#/carte/8',
-  habitants: '#/carte/8?bascule=2',
-  zone: '#/carte/8/zone/nord',
-  pays: '#/carte/8/pays/FI',
-  'hors-ue': '#/carte/8/pays/GB',
-  tableau: '#/carte/8?vue=tableau',
+const parCarte = {
+  1: { europe: '', zone: '/zone/nord', pays: '/pays/BE', tableau: '?vue=tableau' },
+  2: { europe: '', poles: '?bascule=2', zone: '/zone/sud', pays: '/pays/CY', 'pays-poles': '/pays/PL?bascule=2', tableau: '?vue=tableau' },
+  5: { europe: '', zone: '/zone/ouest', pays: '/pays/BE', tableau: '?vue=tableau' },
+  6: { europe: '', zone: '/zone/centre', pays: '/pays/AT', tableau: '?vue=tableau' },
+  8: { europe: '', habitants: '?bascule=2', zone: '/zone/nord', pays: '/pays/FI', 'hors-ue': '/pays/GB', tableau: '?vue=tableau' },
+  10: { europe: '', zone: '/zone/balkans', pays: '/pays/ES?repere=galice', absent: '/pays/ME', tableau: '?vue=tableau' },
 };
+const voulues = process.argv.slice(2);
+const travaux = Object.keys(ecrans).flatMap((ecran) =>
+  Object.entries(parCarte)
+    .filter(([carte]) => !voulues.length || voulues.includes(carte))
+    .flatMap(([carte, vues]) => Object.entries(vues).map(([vue, fin]) => ({ ecran, carte, vue, fin }))),
+);
 
 const navigateur = await chromium.launch();
-for (const [ecran, viewport] of Object.entries(ecrans)) {
-  const contexte = await navigateur.newContext({
+const contextes = {};
+for (const [ecran, viewport] of Object.entries(ecrans))
+  contextes[ecran] = await navigateur.newContext({
     viewport,
     deviceScaleFactor: 2,
     hasTouch: ecran === 'mobile',
     isMobile: ecran === 'mobile',
   });
-  for (const [vue, ancre] of Object.entries(vues)) {
-    const onglet = await contexte.newPage();
-    onglet.on('console', (m) => m.type() === 'error' && console.error(ecran, vue, m.text()));
-    onglet.on('pageerror', (e) => console.error(ecran, vue, e.message));
-    await onglet.goto(page + ancre);
-    await onglet.waitForSelector('html[data-pret]');
-    await onglet.waitForTimeout(350);
-    await onglet.screenshot({ path: `captures/${ecran}-${vue}.png` });
-    await onglet.screenshot({ path: `captures/${ecran}-${vue}-entier.png`, fullPage: true });
-    const deborde = await onglet.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    if (deborde > 0) console.error(ecran, vue, `débordement horizontal de ${deborde} px`);
-    await onglet.close();
-  }
-  await contexte.close();
+
+async function capturer({ ecran, carte, vue, fin }) {
+  const nom = `${carte.padStart(2, '0')}-${ecran}-${vue}`;
+  const onglet = await contextes[ecran].newPage();
+  onglet.on('console', (m) => m.type() === 'error' && console.error(nom, m.text()));
+  onglet.on('pageerror', (e) => console.error(nom, e.message));
+  await onglet.goto(`${page}#/carte/${carte}${fin}`);
+  await onglet.waitForSelector('html[data-pret]');
+  await onglet.waitForTimeout(350);
+  await onglet.screenshot({ path: `captures/${nom}.png` });
+  await onglet.screenshot({ path: `captures/${nom}-entier.png`, fullPage: true });
+  const deborde = await onglet.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (deborde > 0) console.error(nom, `débordement horizontal de ${deborde} px`);
+  await onglet.close();
 }
+await Promise.all(
+  [0, 1, 2].map(async () => {
+    for (let travail = travaux.shift(); travail; travail = travaux.shift()) await capturer(travail);
+  }),
+);
 await navigateur.close();

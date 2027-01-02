@@ -27,6 +27,7 @@ export interface Carte {
   type: string;
   champ_couleur: string;
   champ_alternatif?: string;
+  champ_taille?: string;
   accent: string;
   legende: ClasseLegende[];
   lecture: string;
@@ -87,6 +88,12 @@ export type Territoire = Feature<Polygon | MultiPolygon, ProprietesFond>;
 
 const fond = JSON.parse(fondBrut) as Topology<{ pays: GeometryCollection<ProprietesFond> }>;
 export const territoires = feature(fond, fond.objects.pays).features as Territoire[];
+/** Le contour d'un groupe de pays : ses côtes et ses frontières avec le reste, sans ses frontières internes. */
+export const contourDe = (isos: ReadonlySet<string>): MultiLineString =>
+  mesh(fond, fond.objects.pays, (a, b) => {
+    const [x, y] = [a, b].map((g) => isos.has((g.properties as ProprietesFond).iso));
+    return a === b ? x : x !== y;
+  });
 /** Côtes et frontières des pays de l'atlas, chaque trait une seule fois. */
 export const traits: MultiLineString = mesh(
   fond,

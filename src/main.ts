@@ -6,10 +6,10 @@ import { motifsCommuns } from './moteur/motifs.ts';
 import type { Habillage } from './moteur/rendu.ts';
 import { planche, type Mesure, type Planche } from './planches.ts';
 import { chargerPolices } from './polices.ts';
-import { aller, ecrire, lire, remplacer, type Route } from './routeur.ts';
+import { aller, ecrire, lire, remplacer, vers, type Route } from './routeur.ts';
 import { premierePhrase, t, valeur } from './textes.ts';
 import { VueCarte } from './vues/carte.ts';
-import { legende } from './vues/legende.ts';
+import { cerclesTemoins, legende } from './vues/legende.ts';
 import { panneau } from './vues/panneau.ts';
 import { recherche } from './vues/recherche.ts';
 import { tableau } from './vues/tableau.ts';
@@ -37,20 +37,22 @@ const contenu = h(
 );
 
 const vueCarte = new VueCarte({
-  choisir: (iso, parClavier) => {
+  choisir: (iso, parClavier, repere) => {
     viser = parClavier ? 'titre' : 'panneau';
-    aller({ ...route, zone: null, pays: iso });
+    aller(vers(route, { pays: iso, repere }));
   },
   revenirEurope: () => {
-    if (route.pays || route.zone) aller({ ...route, zone: null, pays: null });
+    if (route.pays || route.zone) aller(vers(route, {}));
   },
-  infobulle(iso) {
+  infobulle(iso, repere) {
     const { p, mesure } = courante()!;
+    const point = repere && mesure.points?.find((r) => r.id === repere);
+    if (point) return { nom: point.nom, valeur: point.valeur, detail: point.detail, phrase: point.explication };
     const ligne = p.lignes.get(iso)!;
     return {
       nom: pays.get(iso)!.nom,
       valeur: mesure.valeur(ligne),
-      classe: null,
+      detail: mesure.detail(ligne),
       phrase: premierePhrase(ligne.explication),
     };
   },
@@ -58,6 +60,7 @@ const vueCarte = new VueCarte({
     const { p, mesure } = courante()!;
     return t('accessibilite.pays_carte', { pays: pays.get(iso)!.nom, valeur: mesure.valeur(p.lignes.get(iso)!) });
   },
+  redimensionnee: (rayonMax) => dessinerTailles(rayonMax),
 });
 
 /** Où porter l'attention après le prochain changement d'adresse. */
@@ -79,7 +82,7 @@ function monter(): void {
       titre,
       recherche((iso) => {
         viser = 'panneau';
-        aller({ ...route, zone: null, pays: iso });
+        aller(vers(route, { pays: iso }));
       }),
     ),
     onglets,
@@ -109,7 +112,21 @@ function habillage(p: Planche, mesure: Mesure): Habillage {
     etiquette: (iso) => mesure.etiquette(p.lignes.get(iso)!),
     attenue: (iso) => (!!zone && !zone.pays.includes(iso)) || (!!filtre && classe(iso).id !== filtre),
     selection: route.pays,
+    part: mesure.taille ? (iso) => mesure.taille!.part(p.lignes.get(iso)!) : undefined,
+    points: mesure.points,
+    pointAttenue: (point) => (!!zone && !zone.pays.includes(point.iso)) || (!!filtre && point.classe?.id !== filtre),
+    pointChoisi: route.repere,
+    lisere: p.lisere?.isos,
   };
+}
+
+/** Les cercles de la légende ont l'échelle exacte de ceux de la carte. */
+function dessinerTailles(rayonMax: number): void {
+  const mesure = courante()?.mesure;
+  const place = zoneLegende.querySelector('.legende-tailles');
+  if (!mesure?.taille || !place) return;
+  const rayon = mesure.points ? rayonMax * 0.8 : rayonMax;
+  place.replaceChildren(h('p', {}, mesure.taille.titre), cerclesTemoins(mesure.taille, rayon));
 }
 
 function dessinerOnglets(): void {
@@ -119,7 +136,7 @@ function dessinerOnglets(): void {
         'a',
         {
           // Le pays ou la zone choisis suivent le lecteur d'une carte à l'autre.
-          href: ecrire({ ...route, carte: c.id, bascule: 0 }),
+          href: ecrire({ ...route, carte: c.id, bascule: 0, repere: null }),
           style: `--accent:${c.accent}`,
           'aria-current': c.id === route.carte ? 'page' : null,
           title: c.titre,
@@ -216,7 +233,7 @@ function dessinerOutils(p: Planche, mesure: Mesure): void {
       { type: 'button', class: 'bouton', onclick: () => void exporterPng(p, mesure, habillage(p, mesure)) },
       t('outils.telecharger_png'),
     ),
-    h('button', { type: 'button', class: 'bouton', onclick: () => exporterCsv(p) }, t('outils.telecharger_csv')),
+    h('button', { type: 'button', class: 'bouton', onclick: () => exporterCsv(p, mesure) }, t('outils.telecharger_csv')),
     lien,
   );
 }
@@ -240,7 +257,7 @@ function dessinerPlanche(avecPanneau = true): void {
 
   const { p, mesure } = actuelle;
   zoneLegende.replaceChildren(
-    legende(p, mesure, filtre, (id) => {
+    ...legende(p, mesure, filtre, (id) => {
       const classe = mesure.classes.find((c) => c.id === (id ?? filtre))!;
       filtre = id;
       rendreFocus = `.legende [data-classe="${classe.id}"]`;
@@ -254,6 +271,7 @@ function dessinerPlanche(avecPanneau = true): void {
     if (vueCarte.element.parentNode !== zoneCarte) zoneCarte.replaceChildren(vueCarte.element);
     vueCarte.decrire(t('accessibilite.carte', { titre: carte.titre }), carte.a_retenir);
     vueCarte.habiller(habillage(p, mesure));
+    dessinerTailles(vueCarte.rayonMax);
   }
   contenu.classList.toggle('vue-tableau', route.tableau);
   dessinerOutils(p, mesure);
@@ -280,7 +298,7 @@ function suivreAdresse(): void {
   if (route.carte !== avant.carte || route.bascule !== avant.bascule) filtre = null;
   dessinerPlanche();
 
-  const change = route.pays !== avant.pays || route.zone !== avant.zone;
+  const change = route.pays !== avant.pays || route.zone !== avant.zone || route.repere !== avant.repere;
   if (route.carte !== avant.carte) {
     if (scrollY > bandeau.offsetTop) bandeau.scrollIntoView({ block: 'start' });
     annonce.textContent = cartes.get(route.carte)!.titre;
@@ -291,6 +309,7 @@ function suivreAdresse(): void {
       if (actuelle) annonce.append(' ', valeur(actuelle.mesure.valeur(actuelle.p.lignes.get(route.pays)!)));
     } else annonce.textContent = route.zone ? zones.get(route.zone)!.nom : t('navigation.fil_europe');
     if (viser || dansLePanneau) montrerPanneau();
+    zonePanneau.querySelector('.regions .mis-en-avant')?.scrollIntoView({ block: 'nearest' });
     // Au clavier, la lecture reprend au titre du panneau.
     if (viser === 'titre' || dansLePanneau) zonePanneau.querySelector('h2')?.focus({ preventScroll: true });
   }
@@ -303,7 +322,7 @@ addEventListener('keydown', (e) => {
   if (filtre) {
     filtre = null;
     dessinerPlanche(false);
-  } else if (route.pays || route.zone) aller({ ...route, zone: null, pays: null });
+  } else if (route.pays || route.zone) aller(vers(route, {}));
 });
 
 await chargerPolices();

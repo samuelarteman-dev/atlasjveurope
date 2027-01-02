@@ -3,22 +3,24 @@ import { select } from 'd3-selection';
 import { zoom, zoomIdentity, type D3ZoomEvent } from 'd3-zoom';
 import { h, icone, s } from '../dom.ts';
 import { listePays, pays } from '../donnees.ts';
-import { Rendu, type Habillage } from '../moteur/rendu.ts';
+import { Rendu, rayonMaximal, type Habillage } from '../moteur/rendu.ts';
 import { t } from '../textes.ts';
 
 export interface ContenuInfobulle {
   nom: string;
   valeur: string;
-  classe: string | null;
-  phrase: string;
+  detail: string | null;
+  phrase: string | null;
 }
 
 export interface Gestes {
-  choisir(iso: string, parClavier: boolean): void;
+  choisir(iso: string, parClavier: boolean, repere?: string): void;
   revenirEurope(): void;
-  infobulle(iso: string): ContenuInfobulle;
+  infobulle(iso: string, repere?: string): ContenuInfobulle;
   /** Nom accessible du pays : « Finlande : 553 % ». */
   nommer(iso: string): string;
+  /** La carte a changé de taille : la légende des cercles suit. */
+  redimensionnee(rayonMax: number): void;
 }
 
 const PETIT_ECRAN = 640;
@@ -113,7 +115,12 @@ export class VueCarte {
       ]);
     this.recadrer();
     this.rendu.habiller(this.habillage);
+    this.gestes.redimensionnee(this.rayonMax);
     return true;
+  }
+
+  get rayonMax(): number {
+    return rayonMaximal(...(this.taille as [number, number]));
   }
 
   // Zoom
@@ -158,8 +165,11 @@ export class VueCarte {
 
   // Souris et doigt
 
+  private sous(cible: EventTarget | null): DOMStringMap {
+    return (cible as Element | null)?.closest?.<SVGElement>('.pays, .pastille, .cercle, .point')?.dataset ?? {};
+  }
   private paysSous(cible: EventTarget | null): string | null {
-    return (cible as Element | null)?.closest?.<SVGElement>('.pays, .pastille')?.dataset.iso ?? null;
+    return this.sous(cible).iso ?? null;
   }
 
   private brancherPointeur(): void {
@@ -167,7 +177,7 @@ export class VueCarte {
       if (e.pointerType === 'touch') return;
       const iso = this.paysSous(e.target);
       this.rendu.entourer('survol', iso);
-      if (iso && !e.buttons) this.montrerInfobulle(iso, e.clientX, e.clientY);
+      if (iso && !e.buttons) this.montrerInfobulle(iso, e.clientX, e.clientY, this.sous(e.target).repere);
       else this.cacherInfobulle();
     });
     this.svg.addEventListener('pointerleave', () => {
@@ -178,20 +188,21 @@ export class VueCarte {
     this.svg.addEventListener('click', (e) => {
       const iso = this.paysSous(e.target);
       this.rendu.entourer('focus', null);
-      if (iso) this.gestes.choisir(iso, false);
+      if (iso) this.gestes.choisir(iso, false, this.sous(e.target).repere);
       else this.gestes.revenirEurope();
     });
   }
 
-  private montrerInfobulle(iso: string, x: number, y: number): void {
-    const { nom, valeur, classe, phrase } = this.gestes.infobulle(iso);
-    if (this.infobulle.dataset.iso !== iso || this.infobulle.hidden) {
-      this.infobulle.dataset.iso = iso;
+  private montrerInfobulle(iso: string, x: number, y: number, repere?: string): void {
+    const cle = repere ?? iso;
+    if (this.infobulle.dataset.cle !== cle || this.infobulle.hidden) {
+      const { nom, valeur, detail, phrase } = this.gestes.infobulle(iso, repere);
+      this.infobulle.dataset.cle = cle;
       this.infobulle.replaceChildren(
         h('strong', { class: 'infobulle-nom' }, nom),
         h('span', { class: 'infobulle-valeur' }, valeur),
-        classe && h('span', { class: 'infobulle-classe' }, classe) || '',
-        h('p', {}, phrase),
+        ...(detail ? [h('span', { class: 'infobulle-detail' }, detail)] : []),
+        ...(phrase ? [h('p', {}, phrase)] : []),
       );
       this.infobulle.hidden = false;
     }

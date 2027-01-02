@@ -21,7 +21,9 @@
     "sources": "Sources",
     "donnees_du": "Données au 1er janvier 2027",
     "invite": "Choisis un pays ou une zone sur la carte.",
-    "chiffres_cles": "Chiffres clés"
+    "chiffres_cles": "Chiffres clés",
+    "focus_regional": "Focus régional",
+    "poles": "Pôles d’emploi"
   },
   "fiche_pays": {
     "ouvrir": "Ce pays en dix cartes",
@@ -108,7 +110,11 @@
   "legende": {
     "titre": "Légende",
     "nombre": "{nombre} pays",
-    "mesure": "Mesure affichée"
+    "mesure": "Mesure affichée",
+    "taille_ca": "Chiffre d’affaires",
+    "taille_emplois": "Emplois dans le pôle",
+    "points_regions": "Région à part",
+    "seuil_plancher": "Le trait marque le plancher de {seuil}."
   },
   "bornes": {
     "moins_de": "moins de {max}",
@@ -116,7 +122,11 @@
     "et_plus": "{min} et plus"
   },
   "unites": {
-    "pourcent": "{nombre} %"
+    "pourcent": "{nombre} %",
+    "meur": "{nombre} M€",
+    "keur": "{nombre} k€",
+    "keur_par_emploi": "{nombre} k€ par emploi",
+    "emplois": "{nombre} emplois"
   },
   "colonnes": {
     "pays": "Pays",
@@ -127,10 +137,30 @@
     "signatures_100k_hab": "Signatures pour 100 000 habitants",
     "seuil_atteint": "Seuil atteint",
     "population_2025": "Population en 2025",
-    "fiabilite": "Fiabilité"
+    "fiabilite": "Fiabilité",
+    "categorie": "Catégorie",
+    "aide_culturelle": "Production",
+    "aide_recherche": "Recherche",
+    "aide_creation_studio": "Création de studio",
+    "annee": "Année des données",
+    "ville": "Pôle",
+    "studios": "Studios",
+    "emplois": "Emplois",
+    "chiffre_affaires_meur": "Chiffre d’affaires",
+    "ca_par_emploi_keur": "Chiffre d’affaires par emploi",
+    "membre_ue": "Membre de l’UE",
+    "concerne_par_projet_ue": "Visé par le projet européen",
+    "systeme": "Système d’âge",
+    "langue": "Langue",
+    "jeux": "Jeux dans cette langue",
+    "part_pct": "Part des jeux Steam",
+    "estimation_traductions_choisies": "Jeux au-dessus du plancher (estimation)"
   },
   "export": {
     "sources": "Sources : {liste}"
+  },
+  "avertissements": {
+    "carte_05": "Ce contenu informe, il ne remplace pas un avis juridique."
   },
   "pied": {
     "frontieres": "À propos des frontières",

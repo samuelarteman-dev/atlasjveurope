@@ -124,9 +124,9 @@
       "partie": "L’argent",
       "titre": "Qui paie ?",
       "sous_titre": "Aides publiques à la production de jeux, 2024",
-      "chapeau": "Crédit d’impôt, subvention, prêt : en Europe, l’argent public du jeu vidéo change de forme à chaque frontière. Et le champion des studios, la Suède, s’en passe côté culture.",
+      "chapeau": "Crédit d’impôt, subvention, prêt : en Europe, l’argent public du jeu vidéo change de forme à chaque frontière. Et la Suède, championne de l’UE en nombre de studios, s’en passe côté culture.",
       "a_retenir": [
-        "Cinq pays offrent un avantage fiscal dédié au jeu : France, Belgique, Italie, Royaume-Uni et Irlande.",
+        "Cinq pays offrent un avantage fiscal dédié à la production de jeux : France, Belgique, Italie, Royaume-Uni et Irlande.",
         "Six pays n’ont aucune aide culturelle à la production : Suède, Portugal, Roumanie, Lettonie, Islande et Biélorussie.",
         "Depuis le 1er janvier 2027, les règles européennes d’aides d’État couvrent le jeu vidéo, avec un plafond de 22 M€ par régime et par an selon l’EGDF."
       ],
@@ -170,7 +170,7 @@
           "definition": ""
         }
       ],
-      "lecture": "La couleur montre le type d’aide le plus avancé. La fiche pays détaille production, recherche et création de studio.",
+      "lecture": "La couleur montre le type d’aide à la production le plus avancé. La fiche pays détaille production, recherche et création de studio.",
       "methode": "Classement établi à partir des tableaux d’aides du rapport EGDF 2024. L’Irlande a été reclassée : son crédit d’impôt est bien réservé au jeu numérique.",
       "limites": "Le tableau dit si une aide existe, pas combien elle verse. Les treize pays en gris sont absents du tableau.",
       "sources": [
@@ -283,7 +283,7 @@
       ],
       "type": "points par studio",
       "champ_couleur": "origine",
-      "accent": "#691db0",
+      "accent": "#4b5563",
       "fichier_points": "carte-03-studios.csv",
       "legende": [
         {
@@ -435,7 +435,7 @@
       ],
       "type": "choroplèthe par catégories",
       "champ_couleur": "categorie",
-      "accent": "#932415",
+      "accent": "#5c6b1f",
       "legende": [
         {
           "id": "interdit",
@@ -553,7 +553,7 @@
           "id": "autre_systeme",
           "libelle": "Autre système",
           "couleur": "#932415",
-          "motif": "plein",
+          "motif": "quadrillage",
           "definition": ""
         },
         {
@@ -566,7 +566,7 @@
       ],
       "lecture": "La couleur montre le poids juridique de l’étiquette d’âge.",
       "methode": "Statuts nationaux compilés par Wikipédia à partir de textes de loi et du site PEGI, recoupés avec des analyses d’avocats.",
-      "limites": "Plusieurs lignes « sans base légale » n’ont pas de source primaire. Elles portent la mention fiabilité moyenne : à confirmer avant publication.",
+      "limites": "Plusieurs lignes « sans base légale » n’ont pas de source primaire. Elles portent la mention « fiabilité moyenne ».",
       "sources": [
         "WIKI_PEGI",
         "PEGI_BIK",
@@ -777,7 +777,7 @@
       "a_retenir": [
         "La France concentre 18 des grèves recensées en Europe, plus que tous les autres pays réunis.",
         "En Suède, King a signé un accord collectif le 25 septembre 2026, quelques heures avant une grève.",
-        "En Croatie, le studio Gamechuck a signé dès 2022 le premier accord collectif du secteur."
+        "Le studio Gamechuck a signé dès 2022 le premier accord collectif du jeu vidéo croate."
       ],
       "type": "choroplèthe par catégories, avec événements",
       "champ_couleur": "categorie",
@@ -795,7 +795,7 @@
           "id": "section_confederation",
           "libelle": "Section dans une grande confédération",
           "couleur": "#b7852a",
-          "motif": "plein",
+          "motif": "rayures",
           "definition": ""
         },
         {
